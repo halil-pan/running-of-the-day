@@ -8,6 +8,7 @@
 | --- | --- |
 | `icon-1024.png` | 母版，用于商店详情页与宣传物料 |
 | `icon-512.png` | 一般展示 |
+| `icon-rounded-512.png` | README 用的圆角版本（22.4% 圆角已烘焙进图片） |
 | `icon-144.png` | 微信小程序图标上传尺寸 |
 | `logo.svg` | 矢量源文件，改色改形从这里开始 |
 
@@ -30,4 +31,7 @@
 rsvg-convert -w 144 -h 144 logo.svg -o icon-144.png
 rsvg-convert -w 512 -h 512 logo.svg -o icon-512.png
 rsvg-convert -w 1024 -h 1024 logo.svg -o icon-1024.png
+# 圆角版本：GitHub 会过滤 img 的 style 属性，圆角必须烘焙进位图
+magick -size 512x512 xc:black -fill white -draw 'roundrectangle 0,0,511,511,112,112' /tmp/mask.png
+magick icon-512.png /tmp/mask.png -alpha off -compose CopyOpacity -composite icon-rounded-512.png
 ```
