@@ -135,6 +135,33 @@ async function main() {
   await sleep(500);
   await shot('04-poster-day.png');
 
+  await miniProgram.mockWxMethod('saveImageToPhotosAlbum', {
+    errMsg: 'saveImageToPhotosAlbum:ok',
+  });
+  await scrollTo(4000);
+  page = await miniProgram.currentPage();
+  let saveButton = await page.$('.poster-actions__main');
+  if (saveButton) {
+    await saveButton.tap();
+    for (let attempt = 0; attempt < 30; attempt += 1) {
+      if (!(await page.data('exporting'))) {
+        break;
+      }
+      await sleep(100);
+    }
+    await sleep(250);
+    await shot('10-poster-export-success.png');
+    console.log('exported day temp file:', await page.data('lastExportPath'));
+    const dayBase64 = await page.callMethod('getExportPreview');
+    if (typeof dayBase64 === 'string' && dayBase64.length > 0) {
+      fs.writeFileSync(
+        path.join(outDir, '11-export-canvas-day.png'),
+        Buffer.from(dayBase64, 'base64'),
+      );
+      console.log('screenshot -> docs/prototype/screenshots/11-export-canvas-day.png');
+    }
+  }
+
   await scrollTo(0);
   page = await miniProgram.currentPage();
   const templates = await page.$$('.template');
@@ -148,15 +175,30 @@ async function main() {
     });
     await sleep(500);
     await shot('05-poster-night.png');
-  }
+    await scrollTo(4000);
+    page = await miniProgram.currentPage();
+    saveButton = await page.$('.poster-actions__main');
+    if (saveButton) {
+      await saveButton.tap();
+      await sleep(1600);
+      console.log('exported night temp file:', await page.data('lastExportPath'));
+      const nightBase64 = await page.callMethod('getExportPreview');
+      if (typeof nightBase64 === 'string' && nightBase64.length > 0) {
+        fs.writeFileSync(
+          path.join(outDir, '12-export-canvas-night.png'),
+          Buffer.from(nightBase64, 'base64'),
+        );
+        console.log('screenshot -> docs/prototype/screenshots/12-export-canvas-night.png');
+      }
 
-  await scrollTo(4000);
-  page = await miniProgram.currentPage();
-  const saveButton = await page.$('.poster-actions__main');
-  if (saveButton) {
-    await saveButton.tap();
-    await sleep(2200);
-    await shot('06-poster-export-error.png');
+      await miniProgram.mockWxMethod('saveImageToPhotosAlbum', {
+        errMsg: 'saveImageToPhotosAlbum:fail system error',
+      });
+      await saveButton.tap();
+      await sleep(2400);
+      await shot('06-poster-export-error.png');
+      await miniProgram.restoreWxMethod('saveImageToPhotosAlbum');
+    }
   }
 
   await miniProgram.callWxMethod('removeStorageSync', `rotd:v1:day:${date}`);
@@ -178,6 +220,26 @@ async function main() {
   });
   await sleep(500);
   await shot('09-poster-long-text.png');
+
+  await miniProgram.mockWxMethod('saveImageToPhotosAlbum', {
+    errMsg: 'saveImageToPhotosAlbum:ok',
+  });
+  await scrollTo(4000);
+  page = await miniProgram.currentPage();
+  saveButton = await page.$('.poster-actions__main');
+  if (saveButton) {
+    await saveButton.tap();
+    await sleep(1600);
+    const longBase64 = await page.callMethod('getExportPreview');
+    if (typeof longBase64 === 'string' && longBase64.length > 0) {
+      fs.writeFileSync(
+        path.join(outDir, '13-export-canvas-long-text.png'),
+        Buffer.from(longBase64, 'base64'),
+      );
+      console.log('screenshot -> docs/prototype/screenshots/13-export-canvas-long-text.png');
+    }
+  }
+  await miniProgram.restoreWxMethod('saveImageToPhotosAlbum');
 
   await miniProgram.callWxMethod('setStorageSync', `rotd:v1:day:${date}`, demoEntry(date));
   await miniProgram.reLaunch('/pages/index/index');

@@ -8,6 +8,7 @@ import {
   saveTemplate,
 } from '../../services/storage';
 import { buildPosterData } from '../../services/poster';
+import { POSTER_HEIGHT, POSTER_WIDTH, drawPoster } from '../../services/poster-canvas';
 import { todayKey } from '../../utils/date';
 import {
   FEELING_LABELS,
@@ -52,6 +53,7 @@ interface PosterDataView {
   templates: TemplateOption[];
   exporting: boolean;
   exportError: string;
+  lastExportPath: string;
 }
 
 function posterDistanceSize(label: string): number {
@@ -101,6 +103,7 @@ Page({
     templates: TEMPLATES,
     exporting: false,
     exportError: '',
+    lastExportPath: '',
   } as PosterDataView,
 
   onLoad(options: Record<string, string | undefined>) {
@@ -166,7 +169,7 @@ Page({
       return;
     }
     saveTemplate(this.data.dateKey, template);
-    this.setData({ template, exportError: '' });
+    this.setData({ template, exportError: '', lastExportPath: '' });
   },
 
   onNicknameInput(event: InputEvent) {
@@ -185,22 +188,155 @@ Page({
     this.setData({ showNickname });
   },
 
-  savePoster() {
-    if (this.data.exporting) {
+  getPosterCanvas(): Promise<WechatMiniprogram.Canvas> {
+    return new Promise((resolve, reject) => {
+      wx.createSelectorQuery()
+        .select('#poster-canvas')
+        .fields({ node: true, size: true })
+        .exec((res) => {
+          const node =
+            res && res[0] ? (res[0].node as WechatMiniprogram.Canvas | undefined) : undefined;
+          if (node) {
+            resolve(node);
+            return;
+          }
+          reject(new Error('海报画布未准备好，请重试。'));
+        });
+    });
+  },
+
+  canvasToFile(canvas: WechatMiniprogram.Canvas): Promise<string> {
+    return new Promise((resolve, reject) => {
+      wx.canvasToTempFilePath({
+        canvas,
+        width: POSTER_WIDTH,
+        height: POSTER_HEIGHT,
+        destWidth: POSTER_WIDTH,
+        destHeight: POSTER_HEIGHT,
+        fileType: 'png',
+        success: (res) => resolve(res.tempFilePath),
+        fail: () => reject(new Error('海报渲染失败，请重试。')),
+      });
+    });
+  },
+
+  saveToAlbum(filePath: string): Promise<void> {
+    return new Promise((resolve, reject) => {
+      wx.saveImageToPhotosAlbum({
+        filePath,
+        success: () => resolve(),
+        fail: (error) => {
+          const message = error.errMsg || '';
+          if (
+            message.includes('auth deny') ||
+            message.includes('authorize') ||
+            message.includes('denied')
+          ) {
+            reject(new Error('ALBUM_DENIED'));
+            return;
+          }
+          if (message.includes('cancel')) {
+            reject(new Error('ALBUM_CANCEL'));
+            return;
+          }
+          if (message.includes('privacy')) {
+            reject(new Error('PRIVACY_DENIED'));
+            return;
+          }
+          reject(new Error('保存到相册失败，请检查相册权限后重试。'));
+        },
+      });
+    });
+  },
+
+  showPermissionGuide() {
+    this.setData({ exporting: false });
+    wx.showModal({
+      title: '需要相册权限',
+      content: '保存海报需要写入相册。请在设置中允许「添加到相册」。',
+      confirmText: '去设置',
+      cancelText: '稍后',
+      success: (res) => {
+        if (res.confirm) {
+          wx.openSetting({});
+        }
+      },
+    });
+  },
+
+  showPrivacyGuide() {
+    this.setData({ exporting: false });
+    wx.showModal({
+      title: '需要隐私授权',
+      content: '保存到相册前，需要先同意《隐私保护指引》。',
+      confirmText: '查看指引',
+      cancelText: '稍后',
+      success: (res) => {
+        if (res.confirm) {
+          wx.openPrivacyContract({});
+        }
+      },
+    });
+  },
+
+  /** 供自动化验收读取导出结果，UI 不使用 */
+  getExportPreview(): string {
+    const filePath = this.data.lastExportPath;
+    if (!filePath) {
+      throw new Error('还没有导出结果');
+    }
+    return String(wx.getFileSystemManager().readFileSync(filePath, 'base64'));
+  },
+
+  async savePoster() {
+    if (this.data.exporting || !this.data.hasRun) {
       return;
     }
-    this.setData({ exporting: true, exportError: '' });
-    setTimeout(() => {
-      this.setData({
-        exporting: false,
-        exportError:
-          '当前原型还没有接入 Canvas 渲染与相册写入。这是预期的导出失败状态，下一阶段会补上真实导出。',
+    this.setData({ exporting: true, exportError: '', lastExportPath: '' });
+
+    try {
+      const canvas = await this.getPosterCanvas();
+      drawPoster(canvas, {
+        template: this.data.template,
+        distance: this.data.distance,
+        duration: this.data.duration,
+        pace: this.data.pace,
+        feeling: this.data.feeling,
+        dateLabel: this.data.dateLabel,
+        dayIndex: this.data.dayIndex,
+        routeName: this.data.routeName,
+        note: this.data.note,
+        gear: this.data.gear,
+        gearMore: this.data.gearMore,
+        nickname: this.data.nickname,
+        showNickname: this.data.showNickname,
       });
-      wx.showToast({ title: '导出失败', icon: 'none' });
+      const filePath = await this.canvasToFile(canvas);
+      this.setData({ lastExportPath: filePath });
+      await this.saveToAlbum(filePath);
+      this.setData({ exporting: false });
+      wx.showToast({ title: '已保存到相册', icon: 'success' });
+    } catch (error) {
+      this.setData({ exporting: false });
+      const message = error instanceof Error ? error.message : '';
+      if (message === 'ALBUM_DENIED') {
+        this.showPermissionGuide();
+        return;
+      }
+      if (message === 'ALBUM_CANCEL') {
+        wx.showToast({ title: '已取消保存', icon: 'none' });
+        return;
+      }
+      if (message === 'PRIVACY_DENIED') {
+        this.showPrivacyGuide();
+        return;
+      }
+      this.setData({ exportError: message || '保存失败，请重试。' });
+      wx.showToast({ title: '保存失败', icon: 'none' });
       wx.nextTick(() => {
         wx.pageScrollTo({ selector: '#export-error', duration: 300 });
       });
-    }, 900);
+    }
   },
 
   copyCaption() {

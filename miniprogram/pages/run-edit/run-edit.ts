@@ -177,7 +177,7 @@ Page({
       startedAt: this.data.startedAt || '00:00',
       routeName: this.data.routeName.trim() || '未命名路线',
       feeling: this.data.feeling,
-      note: this.data.note.trim(),
+      note: this.data.note.trim().replace(/\s+/g, ' '),
       isDemo: false,
     };
 

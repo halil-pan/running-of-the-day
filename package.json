@@ -1,6 +1,6 @@
 {
   "name": "running-of-the-day",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "生成「当日跑步数据 + 装备」社交媒体分享图的微信小程序",
   "scripts": {

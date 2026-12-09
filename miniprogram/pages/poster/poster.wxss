@@ -3,6 +3,15 @@
   padding-bottom: 48rpx;
 }
 
+.poster-canvas {
+  position: fixed;
+  top: 0;
+  left: -3000px;
+  width: 540px;
+  height: 720px;
+  pointer-events: none;
+}
+
 .poster-head {
   display: flex;
   flex-direction: column;

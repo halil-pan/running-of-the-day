@@ -177,7 +177,7 @@
   <text x="750" y="1888" class="cn label">EXPORT</text>
   <text x="750" y="1920" class="cn" font-size="17" fill="#16465F">目标：PNG · 1080 × 1440 · 3:4</text>
   <text x="750" y="1950" class="cn" font-size="17" fill="#16465F">实现：Canvas 2D → canvasToTempFilePath → saveImageToPhotosAlbum</text>
-  <text x="750" y="1988" class="cn" font-size="15" fill="#C2410C">原型阶段：预期失败态 + 重试入口</text>
+  <text x="750" y="1988" class="cn" font-size="15" fill="#C2410C">已接入：Canvas 2D → 1080×1440 → 相册；失败可重试</text>
 
   <rect x="80" y="2056" width="1640" height="1" fill="#DCE6EC"/>
 

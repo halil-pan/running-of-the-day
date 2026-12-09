@@ -2,12 +2,14 @@
 
 记录当天跑步数据与装备，生成一张适合社交媒体分享的「跑步日报」微信小程序。
 
-当前是 **v0.1 可交互原型**：完整走通「录入数据 → 选择装备 → 挑选模板 → 预览 → 保存/分享」流程，海报导出与真实 Canvas 渲染留到下一阶段。
+当前是 **v0.2**：完整走通「录入数据 → 选择装备 → 挑选模板 → 预览 → Canvas 导出 → 保存相册/分享」流程，并处理相册权限与导出失败。
 
 - 设计说明：[`docs/prototype/design-spec.md`](docs/prototype/design-spec.md)
 - 原型总览图：[`docs/prototype/overview.png`](docs/prototype/overview.png)
-- 页面截图：[`docs/prototype/screenshots/`](docs/prototype/screenshots/)
+- 页面截图与导出图：[`docs/prototype/screenshots/`](docs/prototype/screenshots/)
+- 实际导出（1080 × 1440）：[日光](docs/prototype/screenshots/11-export-canvas-day.png) · [夜色](docs/prototype/screenshots/12-export-canvas-night.png) · [长文本](docs/prototype/screenshots/13-export-canvas-long-text.png)
 - 技术选型记录：[`docs/decisions/0001-wechat-miniprogram-stack.md`](docs/decisions/0001-wechat-miniprogram-stack.md)
+- MVP 范围与导出实现：[`docs/decisions/0002-mvp-scope-and-export.md`](docs/decisions/0002-mvp-scope-and-export.md)
 - 相关 Issue：[#1 工程初始化](https://github.com/halil-pan/running-of-the-day/issues/1) · [#2 初版原型](https://github.com/halil-pan/running-of-the-day/issues/2)
 
 ## 技术栈
@@ -15,10 +17,11 @@
 | 项         | 版本 / 选择                                                   | 说明                                                                                    |
 | ---------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | 框架       | 原生微信小程序 + glass-easel                                  | 不使用 Taro / uni-app，保持包体与渲染链路可控                                           |
-| 渲染引擎   | WebView                                                       | 首版不做 Skyline；后续 Canvas 海报导出依赖 WebView 的 Canvas 2D 生态                    |
+| 渲染引擎   | WebView                                                       | 首版不做 Skyline；Canvas 2D 海报导出依赖 WebView 的 Canvas 生态                         |
 | 基础库     | `3.18.2`                                                      | 初始化时的最新稳定版，固定版本便于复现                                                  |
 | 语言       | TypeScript 5.9.3                                              | 使用开发者工具内置编译插件（`useCompilerPlugins: ["typescript"]`），不额外维护 tsc 产物 |
 | 样式       | WXSS                                                          | 不引入 Less/Sass，减少一层编译依赖                                                      |
+| 导出       | Canvas 2D + `canvasToTempFilePath` + `saveImageToPhotosAlbum` | 输出 1080 × 1440 PNG，处理相册权限拒绝与写入失败                                        |
 | 包管理     | npm 11.20.0                                                   | 目前只承载类型、检查、格式化等开发工具；无运行时依赖                                    |
 | 类型       | `miniprogram-api-typings` 5.3.1                               | 官方 API 类型声明                                                                       |
 | 静态检查   | ESLint 10.16.0 + typescript-eslint 8.75.0                     | 扁平配置，见 `eslint.config.mjs`                                                        |
@@ -73,14 +76,14 @@ AppID 不是密钥，但和开发者账号绑定，建议不要提交个人真�
 
 ## 常用命令
 
-| 命令                      | 作用                                                                   |
-| ------------------------- | ---------------------------------------------------------------------- |
-| `npm run typecheck`       | `tsc --noEmit`，检查 `.ts` 与全局类型                                  |
-| `npm run lint`            | ESLint 检查 `miniprogram/` 与 `scripts/`                               |
-| `npm run format`          | Prettier 写入格式化                                                    |
-| `npm run format:check`    | Prettier 只读校验                                                      |
-| `npm run check`           | 依次执行 typecheck、lint、format:check                                 |
-| `npm run verify:devtools` | 启动开发者工具自动化，跑通四个页面并输出 `docs/prototype/screenshots/` |
+| 命令                      | 作用                                                              |
+| ------------------------- | ----------------------------------------------------------------- |
+| `npm run typecheck`       | `tsc --noEmit`，检查 `.ts` 与全局类型                             |
+| `npm run lint`            | ESLint 检查 `miniprogram/` 与 `scripts/`                          |
+| `npm run format`          | Prettier 写入格式化                                               |
+| `npm run format:check`    | Prettier 只读校验                                                 |
+| `npm run check`           | 依次执行 typecheck、lint、format:check                            |
+| `npm run verify:devtools` | 启动开发者工具自动化，跑通四个页面、导出 1080×1440 海报并输出截图 |
 
 `verify:devtools` 需要：
 
@@ -88,7 +91,7 @@ AppID 不是密钥，但和开发者账号绑定，建议不要提交个人真�
 - `project.private.config.json` 中配置了可用的真实 AppID（或通过 `WECHAT_DEVTOOLS_CLI` 指向其他 CLI 路径）；
 - 第一次使用自动化时，在开发者工具「设置 → 安全设置」中开启 CLI / HTTP 调用。
 
-脚本会启动 IDE、逐页截图、模拟一次预期的导出失败、清空并恢复示例数据，最后关闭项目。
+脚本会启动 IDE、逐页截图、用 mock 替代相册写入以验证 Canvas 导出、再模拟一次保存失败、清空并恢复示例数据，最后关闭项目。真实相册权限仍需真机验收。
 
 ## 目录结构
 
@@ -100,9 +103,9 @@ AppID 不是密钥，但和开发者账号绑定，建议不要提交个人真�
 │   │   ├── index/               # 今日首页：数据总览、装备、入口
 │   │   ├── run-edit/            # 01 数据录入与校验
 │   │   ├── gear/                # 02 装备选择、排序、新增
-│   │   └── poster/              # 03 模板、预览、署名、导出失败态
+│   │   └── poster/              # 03 模板、预览、署名、Canvas 导出
 │   ├── models/                  # 领域类型（RunRecord / GearItem / DayEntry）
-│   ├── services/                # 本地存储、海报数据组装
+│   ├── services/                # 本地存储、海报数据组装、Canvas 绘制
 │   ├── data/                    # 示例数据与装备种子
 │   ├── utils/                   # 日期、配速、时长格式化
 │   └── sitemap.json
@@ -132,7 +135,7 @@ AppID 不是密钥，但和开发者账号绑定，建议不要提交个人真�
 - 日期固定为「当天」，首版不支持补记历史；跨天后首页自然回到空状态。
 - 示例数据只在首次启动时写入一次，清空后不会再次自动出现。
 - 装备最多选择 5 件，顺序即海报中的顺序。
-- 导出尚未接入：预览页会走到一个**预期的导出失败状态**，用于验证错误提示与重试入口。
+- 导出已接入：Canvas 2D 绘制 1080 × 1440 PNG，`canvasToTempFilePath` 生成临时文件后写入相册；相册权限拒绝会引导去设置，其他失败显示内联错误与重试。
 
 ## 原型与设计
 
@@ -145,8 +148,8 @@ AppID 不是密钥，但和开发者账号绑定，建议不要提交个人真�
 
 ## 下一阶段
 
-1. 接入真实 Canvas 2D 海报渲染与 `wx.canvasToTempFilePath` 保存相册，补上权限失败/重试链路。
+1. 真机验收 Canvas 导出、相册权限拒绝/恢复、Android 字体回退。
 2. 确认真实 AppID、主体、类目与隐私协议，补齐 `privacy` 配置。
 3. 评估 9:16 竖版模板、更多模板数量与品牌 Logo 使用规范。
 4. 评估第三方运动平台导入（微信运动/悦跑圈/Strava 等）与云同步。
-5. 补充单元测试（配速/时长格式化、存储迁移）与 CI。
+5. 补充单元测试（配速/时长格式化、Canvas 文本截断、存储迁移）与 CI。
