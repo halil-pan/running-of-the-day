@@ -1,0 +1,116 @@
+<view class="page manage">
+  <view class="manage__head">
+    <text class="eyebrow">Locker</text>
+    <text class="manage__title">装备管理</text>
+    <text class="manage__sub">按分类维护跑鞋、上衣、裤子、帽子。这里只维护装备库，不影响今天选了哪几件。</text>
+  </view>
+
+  <view class="between manage__bar">
+    <text class="manage__total">
+      {{total}} 件在用<text wx:if="{{archivedCount}}" class="manage__total-sub"> · {{archivedCount}} 件已归档</text>
+    </text>
+    <text class="manage__action" bindtap="openAdd">＋ 新增装备</text>
+  </view>
+
+  <view wx:if="{{showForm}}" class="form">
+    <view class="between form__head">
+      <text class="form__title">{{formTitle}}</text>
+      <text class="form__cancel" bindtap="closeForm">取消</text>
+    </view>
+
+    <text class="form__label">型号</text>
+    <input
+      class="form__input"
+      value="{{form.name}}"
+      placeholder="例如 Vaporfly 3"
+      placeholder-class="input-placeholder"
+      maxlength="24"
+      bindinput="onNameInput"
+    />
+
+    <text class="form__label">品牌</text>
+    <view class="form__brand">
+      <input
+        class="form__input form__input--brand"
+        value="{{form.brand}}"
+        placeholder="例如 Nike，也支持自由输入"
+        placeholder-class="input-placeholder"
+        maxlength="20"
+        bindinput="onBrandInput"
+      />
+      <image wx:if="{{formLogo}}" class="form__brand-logo" src="{{formLogo}}" mode="aspectFit" />
+      <view wx:else class="form__brand-dot">无 Logo</view>
+    </view>
+    <scroll-view class="form__brands" scroll-x enable-flex>
+      <view
+        wx:for="{{brandChips}}"
+        wx:key="id"
+        class="brand-chip {{form.brand === item.name ? 'brand-chip--on' : ''}}"
+        data-name="{{item.name}}"
+        bindtap="onBrandChip"
+      >{{item.name}}</view>
+    </scroll-view>
+
+    <text class="form__label">分类</text>
+    <view class="form__categories">
+      <view
+        wx:for="{{categories}}"
+        wx:key="value"
+        class="category-chip {{form.category === item.value ? 'category-chip--active' : ''}}"
+        data-value="{{item.value}}"
+        bindtap="onCategoryTap"
+      >{{item.label}}</view>
+    </view>
+
+    <text wx:if="{{formError}}" class="form__error">{{formError}}</text>
+    <button class="btn btn--dark form__submit" bindtap="submitForm">
+      {{form.mode === 'edit' ? '保存修改' : '加入装备库'}}
+    </button>
+  </view>
+
+  <view wx:for="{{groups}}" wx:key="category" wx:for-item="group" class="group">
+    <view class="group__head">
+      <text class="group__title">{{group.label}}</text>
+      <text class="group__count">{{group.count}}</text>
+    </view>
+    <view class="gear-row" wx:for="{{group.items}}" wx:key="id" wx:for-item="gear">
+      <image wx:if="{{gear.logo}}" class="gear-row__logo" src="{{gear.logo}}" mode="aspectFit" />
+      <view wx:else class="gear-row__fallback" style="border-color: {{gear.accent}}">{{gear.initial}}</view>
+      <view class="gear-row__body">
+        <text class="gear-row__brand">{{gear.brand}}</text>
+        <text class="gear-row__name">{{gear.name}}</text>
+      </view>
+      <view class="gear-row__ops">
+        <text class="gear-op" data-id="{{gear.id}}" bindtap="openEdit">编辑</text>
+        <text class="gear-op gear-op--danger" data-id="{{gear.id}}" bindtap="confirmArchive">归档</text>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{!total}}" class="manage__empty">
+    装备库还是空的。新增第一双跑鞋，之后的每次记录都能直接选。
+  </view>
+
+  <view wx:if="{{archivedCount}}" class="archived">
+    <view class="between archived__head">
+      <text class="archived__title">已归档 {{archivedCount}} 件</text>
+      <text class="archived__toggle" bindtap="toggleArchived">{{showArchived ? '收起' : '展开'}}</text>
+    </view>
+    <block wx:if="{{showArchived}}">
+      <view class="gear-row gear-row--archived" wx:for="{{archivedItems}}" wx:key="id" wx:for-item="gear">
+        <image wx:if="{{gear.logo}}" class="gear-row__logo" src="{{gear.logo}}" mode="aspectFit" />
+        <view wx:else class="gear-row__fallback" style="border-color: {{gear.accent}}">{{gear.initial}}</view>
+        <view class="gear-row__body">
+          <text class="gear-row__brand">{{gear.brand}} · {{gear.categoryLabel}}</text>
+          <text class="gear-row__name">{{gear.name}}</text>
+        </view>
+        <text class="gear-op" data-id="{{gear.id}}" bindtap="restoreItem">恢复</text>
+      </view>
+    </block>
+  </view>
+
+  <view class="manage__foot">
+    <text class="manage__hint">归档不会解除历史海报的引用；未收录的品牌用首字母占位，不影响录入与导出。</text>
+    <button class="btn btn--ghost manage__select" bindtap="goSelect">去选今天的装备</button>
+  </view>
+</view>

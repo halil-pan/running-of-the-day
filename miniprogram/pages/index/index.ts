@@ -1,5 +1,5 @@
 import type { GearItem, RunRecord } from '../../models/index';
-import { clearDayEntry, getDayEntry, getGearLibrary } from '../../services/storage';
+import { clearDemoData, getDayEntry, getGearLibrary } from '../../services/storage';
 import { formatDateCn, issueNumber, todayKey, weekdayCn } from '../../utils/date';
 import {
   FEELING_LABELS,
@@ -106,6 +106,10 @@ Page({
     wx.navigateTo({ url: `/pages/gear/gear?date=${this.data.dateKey}` });
   },
 
+  openGearManage() {
+    wx.navigateTo({ url: '/pages/gear-manage/gear-manage' });
+  },
+
   openPoster() {
     if (!this.data.hasRun) {
       this.openEdit();
@@ -117,14 +121,14 @@ Page({
   clearDemo() {
     wx.showModal({
       title: '清空示例数据？',
-      content: '清空后首页会回到空状态，便于检查首次使用的样子。',
+      content: '会清空今天的记录和示例装备，回到首次使用的样子。你自己录入的装备会保留。',
       confirmText: '清空',
       confirmColor: '#C2410C',
       success: (res) => {
         if (!res.confirm) {
           return;
         }
-        clearDayEntry(this.data.dateKey);
+        clearDemoData(this.data.dateKey);
         this.loadToday();
         wx.showToast({ title: '已清空', icon: 'none' });
       },

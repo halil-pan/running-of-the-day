@@ -214,10 +214,21 @@
   background: var(--surface);
 }
 
+.gear-strip__ops {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+}
+
 .gear-strip__action {
   font-size: 24rpx;
   font-weight: 600;
   color: var(--ink-soft);
+}
+
+.gear-strip__action--soft {
+  font-weight: 500;
+  color: var(--muted);
 }
 
 .gear-strip__list {

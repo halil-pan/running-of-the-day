@@ -23,6 +23,14 @@
   color: var(--muted);
 }
 
+.gear-head__link {
+  align-self: flex-start;
+  margin-top: 16rpx;
+  font-size: 24rpx;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
 .selected {
   padding: 30rpx 28rpx;
   border-radius: 28rpx;

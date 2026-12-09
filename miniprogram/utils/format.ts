@@ -1,4 +1,4 @@
-import type { GearCategory, RunFeeling } from '../models/index';
+import type { RunFeeling } from '../models/index';
 
 export const FEELING_LABELS: Record<RunFeeling, string> = {
   1: '轻松',
@@ -6,12 +6,6 @@ export const FEELING_LABELS: Record<RunFeeling, string> = {
   3: '刚好',
   4: '吃力',
   5: '极限',
-};
-
-export const CATEGORY_LABELS: Record<GearCategory, string> = {
-  shoes: '跑鞋',
-  apparel: '服饰',
-  accessory: '配件',
 };
 
 export function calculatePace(distanceKm: number, durationSec: number): number {
