@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="./assets/logo/icon-rounded-512.png" width="140" alt="今日跑步" />
+  <img src="./assets/logo/icon-rounded-512.png" width="140" alt="ROTD" />
 </p>
 
-<h1 align="center">今日跑步</h1>
+<h1 align="center">ROTD</h1>
 
 <p align="center">
 <!-- hl-brand:block:halio-badges -->
@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-记当天跑了多少、穿了什么，生成一张能直接发出去的跑步日报图。
+记当天跑了多少、穿了什么，一键生成跑步日报图。
 </p>
 
 <p align="center">
