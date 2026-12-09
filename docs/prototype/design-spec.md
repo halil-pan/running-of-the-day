@@ -1,5 +1,7 @@
 # 「今日跑步」初版产品原型说明
 
+> 本文档记录初版原型，产品名当时为「今日跑步」，现已定为 ROTD。
+
 - 版本：v0.3
 - 日期：2026-12-09（v0.3 装备管理页与品牌 Logo 库）
 - 关联：[Issue #2 设计初版产品原型](https://github.com/halil-pan/running-of-the-day/issues/2) · [Issue #4 装备独立管理页与品牌 Logo 库](https://github.com/halil-pan/running-of-the-day/issues/4)
