@@ -70,11 +70,20 @@ function moveFile(tempFilePath: string, date: string): Promise<string> {
   return new Promise((resolve, reject) => {
     const directory = ensurePhotoDirectory();
     const target = `${directory}/${date}-${Date.now()}.${photoExtension(tempFilePath)}`;
+    // saveFile 只接受「临时文件」；如果来源已经是本地用户目录里的文件（例如后续
+    // 复用旧配图的入口），用 copyFile 落到同一目标，路径语义保持不变。
     fileSystem().saveFile({
       tempFilePath,
       filePath: target,
       success: (res) => resolve(res.savedFilePath || target),
-      fail: () => reject(new Error('配图保存失败，请重试。')),
+      fail: () => {
+        fileSystem().copyFile({
+          srcPath: tempFilePath,
+          destPath: target,
+          success: () => resolve(target),
+          fail: () => reject(new Error('配图保存失败，请重试。')),
+        });
+      },
     });
   });
 }

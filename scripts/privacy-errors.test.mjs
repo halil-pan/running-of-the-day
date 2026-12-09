@@ -1,43 +1,41 @@
 /**
  * 隐私/权限失败分类回归：`docs/release/privacy-authorize.md` 记录了一个真实 bug——
  * `privacy permission is not authorized` 命中前面的 `authorize` 判定，被误判成相册权限问题。
+ *
+ * 判定实现由 PR #11 落地在 `utils/save-failure.ts`，这里锁定顺序与分类结果。
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { classifyChooseFailure } from '../miniprogram/utils/choose-failure.ts';
 import {
-  classifyAlbumSaveFailure,
-  classifyChooseFailure,
-  classifyPrivacyFailure,
-} from '../miniprogram/utils/privacy.ts';
+  classifySaveFailure,
+  isAlbumSaveFailure,
+  isPrivacyNotConfigured,
+} from '../miniprogram/utils/save-failure.ts';
 
-test('保存相册失败：privacy 判定优先于 authorize', () => {
+test('保存相册失败：未配置指引 → 隐私被拒 → 相册被拒 → 取消', () => {
   assert.equal(
-    classifyAlbumSaveFailure('saveImageToPhotosAlbum:fail privacy permission is not authorized'),
-    'PRIVACY_DENIED',
-  );
-  assert.equal(
-    classifyAlbumSaveFailure(
+    classifySaveFailure(
       'saveImageToPhotosAlbum:fail api scope is not declared in the privacy agreement',
     ),
     'PRIVACY_NOT_CONFIGURED',
   );
-  assert.equal(classifyAlbumSaveFailure('saveImageToPhotosAlbum:fail auth deny'), 'ALBUM_DENIED');
-  assert.equal(classifyAlbumSaveFailure('saveImageToPhotosAlbum:fail cancel'), 'ALBUM_CANCEL');
-  assert.equal(classifyAlbumSaveFailure('saveImageToPhotosAlbum:fail system error'), 'UNKNOWN');
+  assert.equal(
+    classifySaveFailure('saveImageToPhotosAlbum:fail privacy permission is not authorized'),
+    'PRIVACY_DENIED',
+  );
+  assert.equal(classifySaveFailure('saveImageToPhotosAlbum:fail auth deny'), 'ALBUM_DENIED');
+  assert.equal(classifySaveFailure('saveImageToPhotosAlbum:fail cancel'), 'ALBUM_CANCEL');
+  assert.equal(classifySaveFailure('saveImageToPhotosAlbum:fail system error'), 'UNKNOWN');
 });
 
-test('隐私授权失败：平台未配置与用户拒绝分开', () => {
-  assert.equal(
-    classifyPrivacyFailure(
-      'requirePrivacyAuthorize:fail api scope is not declared in the privacy agreement',
-    ),
-    'notConfigured',
-  );
-  assert.equal(
-    classifyPrivacyFailure('requirePrivacyAuthorize:fail privacy permission is not authorized'),
-    'denied',
-  );
+test('privacy 判定优先：不会再被 authorize 抢先命中', () => {
+  const message = 'saveImageToPhotosAlbum:fail privacy permission is not authorized';
+  assert.equal(isPrivacyNotConfigured(message), false);
+  assert.equal(classifySaveFailure(message), 'PRIVACY_DENIED');
+  assert.equal(isAlbumSaveFailure(classifySaveFailure(message)), true);
+  assert.equal(isAlbumSaveFailure('UNKNOWN'), false);
 });
 
 test('选图/裁剪失败：用户取消不算错误', () => {

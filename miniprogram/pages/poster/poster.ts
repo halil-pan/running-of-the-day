@@ -10,6 +10,7 @@ import {
 import { buildPosterData } from '../../services/poster';
 import { POSTER_HEIGHT, POSTER_WIDTH, drawPoster } from '../../services/poster-canvas';
 import { PHOTO_CROP_SCALE, commitDayPhoto, removeDayPhoto } from '../../services/photo-store';
+import { ensurePrivacyAuthorize } from '../../services/privacy';
 import { todayKey } from '../../utils/date';
 import {
   FEELING_LABELS,
@@ -17,11 +18,9 @@ import {
   formatDurationClock,
   formatPace,
 } from '../../utils/format';
-import {
-  classifyAlbumSaveFailure,
-  classifyChooseFailure,
-  requirePrivacy,
-} from '../../utils/privacy';
+import { classifyChooseFailure } from '../../utils/choose-failure';
+import { classifySaveFailure, isAlbumSaveFailure } from '../../utils/save-failure';
+import type { AlbumSaveFailure, SaveFailure } from '../../utils/save-failure';
 
 type InputEvent = WechatMiniprogram.CustomEvent<{ value: string }>;
 type SwitchEvent = WechatMiniprogram.CustomEvent<{ value: boolean }>;
@@ -70,6 +69,7 @@ interface PosterDataView {
   exporting: boolean;
   exportError: string;
   lastExportPath: string;
+  saveFailure: SaveFailure | '';
 }
 
 function posterDistanceSize(label: string): number {
@@ -137,6 +137,7 @@ Page({
     exporting: false,
     exportError: '',
     lastExportPath: '',
+    saveFailure: '',
   } as PosterDataView,
 
   onLoad(options: Record<string, string | undefined>) {
@@ -247,14 +248,16 @@ Page({
     }
     this.setData({ photoBusy: true, photoNotice: '' });
 
-    const privacy = await requirePrivacy();
+    // 与保存相册共用同一条前置授权链路（services/privacy.ts）
+    const privacy = await ensurePrivacyAuthorize();
     if (privacy === 'denied') {
       this.setData({ photoBusy: false });
       this.showPrivacyGuide('选择配图前，');
       return;
     }
-    if (privacy === 'notConfigured') {
-      console.error('[poster] 隐私指引未配置，配图功能不可用');
+    if (privacy === 'unconfigured') {
+      // eslint-disable-next-line no-console -- 开发期错误要留一条可检索的日志
+      console.error('[poster] 隐私保护指引未配置，配图功能不可用。');
       this.setData({ photoBusy: false, photoNotice: '配图功能暂不可用，请稍后再试。' });
       return;
     }
@@ -389,8 +392,8 @@ Page({
         filePath,
         success: () => resolve(),
         fail: (error) => {
-          // 判定顺序见 utils/privacy.ts：privacy 必须先于 authorize
-          const failure = classifyAlbumSaveFailure(error.errMsg);
+          // 判定顺序见 utils/save-failure.ts：未配置指引 → 隐私未同意 → 相册被拒 → 取消
+          const failure = classifySaveFailure(error.errMsg);
           if (failure === 'UNKNOWN') {
             reject(new Error('保存到相册失败，请检查相册权限后重试。'));
             return;
@@ -439,8 +442,8 @@ Page({
   showPrivacyGuide(actionHint = '') {
     this.setData({ exporting: false, photoBusy: false });
     wx.showModal({
-      title: '需要隐私授权',
-      content: `${actionHint}需要先同意《隐私保护指引》。你也可以先用「复制成绩文案」或直接转发小程序。`,
+      title: '需要同意隐私授权',
+      content: `${actionHint}需要先同意《隐私保护指引》。你也可以先用「复制成绩文案」，或直接把小程序转发出去。`,
       confirmText: '查看指引',
       cancelText: '稍后',
       success: (res) => {
@@ -449,6 +452,41 @@ Page({
         }
       },
     });
+  },
+
+  /** 指引未配置/未生效是开发期错误：只记日志 + 中性提示，不引导用户去设置页 */
+  showPrivacyConfigError() {
+    // eslint-disable-next-line no-console -- 开发期错误要留一条可检索的日志
+    console.error(
+      '[poster] 隐私保护指引未配置或未生效，保存到相册不可用。请检查公众平台「用户隐私保护指引」。',
+    );
+    this.setData({ exportError: '保存功能暂不可用，请稍后重试。' });
+    wx.nextTick(() => {
+      wx.pageScrollTo({ selector: '#export-error', duration: 300 });
+    });
+  },
+
+  /** 记录本次失败原因，供自动化验收读取，UI 不使用 */
+  recordSaveFailure(failure: SaveFailure) {
+    this.setData({ exporting: false, saveFailure: failure });
+  },
+
+  /** 四类已知失败各走一条降级路径，隐私类不会再被送去相册设置页 */
+  handleSaveFailure(failure: AlbumSaveFailure) {
+    this.recordSaveFailure(failure);
+    if (failure === 'PRIVACY_DENIED') {
+      this.showPrivacyGuide('保存到相册前，');
+      return;
+    }
+    if (failure === 'PRIVACY_NOT_CONFIGURED') {
+      this.showPrivacyConfigError();
+      return;
+    }
+    if (failure === 'ALBUM_DENIED') {
+      this.showPermissionGuide();
+      return;
+    }
+    wx.showToast({ title: '已取消保存', icon: 'none' });
   },
 
   /** 供自动化验收读取导出结果，UI 不使用 */
@@ -481,18 +519,22 @@ Page({
     if (this.data.exporting || !this.data.hasRun) {
       return;
     }
-    this.setData({ exporting: true, exportError: '', lastExportPath: '', photoNotice: '' });
+    this.setData({
+      exporting: true,
+      exportError: '',
+      lastExportPath: '',
+      photoNotice: '',
+      saveFailure: '',
+    });
 
-    // 前置授权：不通过就不绘制，避免白跑一次 Canvas；也避免把隐私失败混进导出失败
-    const privacy = await requirePrivacy();
+    // 授权前置：用户拒绝隐私就直接停链，不白跑一次绘制，也不去相册设置页找不存在的开关
+    const privacy = await ensurePrivacyAuthorize();
     if (privacy === 'denied') {
-      this.setData({ exporting: false });
-      this.showPrivacyGuide('保存到相册前，');
+      this.handleSaveFailure('PRIVACY_DENIED');
       return;
     }
-    if (privacy === 'notConfigured') {
-      console.error('[poster] 隐私指引未配置，保存功能不可用');
-      this.setData({ exporting: false, exportError: '保存功能暂不可用，请稍后重试。' });
+    if (privacy === 'unconfigured') {
+      this.handleSaveFailure('PRIVACY_NOT_CONFIGURED');
       return;
     }
 
@@ -530,25 +572,12 @@ Page({
       this.setData({ exporting: false });
       wx.showToast({ title: '已保存到相册', icon: 'success' });
     } catch (error) {
-      this.setData({ exporting: false });
       const message = error instanceof Error ? error.message : '';
-      if (message === 'ALBUM_DENIED') {
-        this.showPermissionGuide();
+      if (isAlbumSaveFailure(message)) {
+        this.handleSaveFailure(message);
         return;
       }
-      if (message === 'ALBUM_CANCEL') {
-        wx.showToast({ title: '已取消保存', icon: 'none' });
-        return;
-      }
-      if (message === 'PRIVACY_DENIED') {
-        this.showPrivacyGuide('保存到相册前，');
-        return;
-      }
-      if (message === 'PRIVACY_NOT_CONFIGURED') {
-        console.error('[poster] 隐私指引未配置，保存被平台拦截');
-        this.setData({ exportError: '保存功能暂不可用，请稍后重试。' });
-        return;
-      }
+      this.recordSaveFailure('EXPORT_FAILED');
       this.setData({ exportError: message || '保存失败，请重试。' });
       wx.showToast({ title: '保存失败', icon: 'none' });
       wx.nextTick(() => {

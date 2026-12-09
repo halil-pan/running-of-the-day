@@ -9,6 +9,8 @@
 - **装备管理**：独立页面维护跑鞋 / 上衣 / 裤子 / 帽子 / 其他，支持新增、编辑、归档（删除即归档，历史海报不受影响）。
 - **品牌 Logo**：首批 11 个常见跑步品牌，海报里显示「Logo + 品牌 · 型号」；未收录品牌回退为色点 + 首字母。
 - **两套模板**：日光（浅色纸面 + 落日金）、夜色（深海蓝 + 天光蓝），3:4 竖版。
+- **可选配图**：预览页「配图」区块可相册选图或现拍，裁成 16:9 放在海报顶部；不选图时版式不变。图片按天保存在本地，超出 14 天 / 24MB 按最旧清理（[策略](features/photo-storage.md)）。
+- **FIT 导入**：数据编辑页可导入 `.fit`，自动填距离、时长、开始时间与配速，并用抽稀后的真实轨迹替换装饰曲线；自研 reader，零运行时依赖（[说明](features/fit-import.md)）。
 - **导出与分享**：Canvas 绘制 1080 × 1440 PNG 存入相册或直接转发；相册权限被拒会引导去设置，写入失败可重试。
 - **轻量记录**：不登录、不接云，数据只在本机；首版只记当天，跨天自然回到空状态。
 
@@ -22,15 +24,16 @@
 
 - v1.0.0：录入 → 选装备 → 挑模板 → 预览 → 导出 → 保存相册的主流程已走通，包含权限拒绝与导出失败处理。
 - 装备库：独立管理页（新增 / 编辑 / 归档）；分类拆成 5 类，`rotd:v1:gear` 读取时迁移到 `rotd:v1:gear:v2`，`drawPoster` 改为异步以预载品牌 Logo。
-- 开发者工具自动化可跑通五个页面并导出 1080 × 1440 海报；真机相册权限与 Android 字体回退尚未验收。
-- 待办（真实 AppID、隐私协议、真机验收）见 [#3](https://github.com/halil-pan/running-of-the-day/issues/3)；照片位与 FIT 导入见 #5、#6。
+- 配图槽位（#5）与 FIT 导入（#6）：配图跟随当天记录保存在本地，容量兜底 14 天 / 24MB；FIT reader 零依赖，只读必要 message，轨迹 Douglas-Peucker ε=1px 抽稀后绘制。
+- 开发者工具自动化可跑通五个页面、导出 1080 × 1440 海报，并覆盖选图/配图失败回退/FIT 导入/真实轨迹导出；真机相册与相机权限、Android 字体回退尚未验收。
+- 待办（真实 AppID、隐私协议、真机验收）见 [#3](https://github.com/halil-pan/running-of-the-day/issues/3)。
 
 ## 开发
 
 ```sh
 npm install
 npm run check             # typecheck + ESLint + Prettier + 装备迁移测试
-npm test                  # 装备库迁移单元测试（node:test）
+npm test                  # 单测：装备库迁移 + FIT reader + 失败分类（node:test）
 npm run verify:devtools   # 启动开发者工具自动化，逐页截图并验证导出
 node scripts/build-brand-logos.mjs   # 需要 rsvg-convert：重绘 assets/brands 下的 PNG
 ```
@@ -51,6 +54,8 @@ node scripts/build-brand-logos.mjs   # 需要 rsvg-convert：重绘 assets/brand
 | [prototype/design-spec.md](prototype/design-spec.md)                                             | 主流程、海报规格、模板、状态覆盖与存储结构    |
 | [prototype/overview.png](prototype/overview.png)                                                 | 原型总览图                                    |
 | [prototype/screenshots/](prototype/screenshots/)                                                 | 页面截图与导出图                              |
+| [features/photo-storage.md](features/photo-storage.md)                                           | 配图槽位、本地存图与容量清理策略              |
+| [features/fit-import.md](features/fit-import.md)                                                 | FIT 最小 reader、轨迹抽稀与导入链路           |
 | [decisions/0001-wechat-miniprogram-stack.md](decisions/0001-wechat-miniprogram-stack.md)         | 技术选型记录                                  |
 | [decisions/0002-mvp-scope-and-export.md](decisions/0002-mvp-scope-and-export.md)                 | MVP 范围与导出实现                            |
 | [decisions/0003-gear-library-and-brand-logos.md](decisions/0003-gear-library-and-brand-logos.md) | 装备库拆分、归档语义与品牌 Logo 库            |

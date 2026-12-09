@@ -400,6 +400,26 @@ Page({
     wx.showToast({ title: '已写入当天记录', icon: 'success' });
   },
 
+  /**
+   * 供自动化验收注入一个 FIT 文件：写进本地用户目录并返回路径。
+   * 测试里把 `chooseMessageFile` mock 到这个路径，走完整的解析 / 落库 / 清理链路。
+   */
+  stageFitFixture(base64: string): string {
+    const filePath = `${wx.env.USER_DATA_PATH}/fixture-${Date.now()}.fit`;
+    wx.getFileSystemManager().writeFileSync(filePath, base64, 'base64');
+    return filePath;
+  },
+
+  /** 供自动化验收确认临时文件已清理，UI 不使用 */
+  fileExists(filePath: string): boolean {
+    try {
+      wx.getFileSystemManager().accessSync(filePath);
+      return true;
+    } catch (_error) {
+      return false;
+    }
+  },
+
   dismissFit() {
     this.setData({ fitSummary: null, fitCells: [], fitMissing: '', fitError: '' });
   },
