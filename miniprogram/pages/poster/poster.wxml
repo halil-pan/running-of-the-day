@@ -30,86 +30,135 @@
       </view>
     </view>
 
-    <view class="poster poster--{{template}}">
+    <view class="photo-slot">
+      <view class="photo-slot__head">
+        <text class="eyebrow">Photo / 配图</text>
+        <text class="photo-slot__hint">可选 · 顶部大图 1080 × 620</text>
+      </view>
+
+      <view wx:if="{{photo}}" class="photo-filled">
+        <image class="photo-filled__thumb" src="{{photo.path}}" mode="aspectFill" />
+        <view class="photo-filled__body">
+          <text class="photo-filled__label">已选配图</text>
+          <text class="photo-filled__meta">{{photo.label}}</text>
+        </view>
+        <view class="photo-filled__actions">
+          <text class="photo-op" bindtap="replacePhoto">更换</text>
+          <text class="photo-op photo-op--danger" bindtap="removePhoto">移除</text>
+        </view>
+      </view>
+
+      <view wx:else class="photo-empty">
+        <view class="photo-empty__tip">
+          <text class="photo-empty__title">加一张今天的光线</text>
+          <text class="photo-empty__copy">不选也行，海报保持现在的信息排版。</text>
+        </view>
+        <view class="photo-empty__actions">
+          <button
+            class="btn btn--ghost photo-empty__btn"
+            bindtap="chooseFromAlbum"
+            disabled="{{photoBusy}}"
+          >从相册选择</button>
+          <button
+            class="btn btn--ghost photo-empty__btn"
+            bindtap="takePhoto"
+            disabled="{{photoBusy}}"
+          >拍一张</button>
+        </view>
+      </view>
+
+      <text wx:if="{{photoBusy}}" class="photo-slot__status">正在处理配图…</text>
+      <text wx:if="{{photoNotice}}" class="photo-slot__notice">{{photoNotice}}</text>
+    </view>
+
+    <view class="poster poster--{{template}} {{photo ? 'poster--has-photo' : ''}}">
       <view class="poster__sun"></view>
+      <image wx:if="{{photo}}" class="poster__photo" src="{{photo.path}}" mode="aspectFill" />
 
-      <view class="poster__top">
-        <view class="poster__brand">
-          <text class="poster__logo display">ROTD</text>
-          <text class="poster__brand-cn">今日跑步</text>
-        </view>
-        <view class="poster__date">
-          <text class="poster__date-main display">{{dateLabel}}</text>
-          <text class="poster__date-sub">{{dayIndex}}</text>
-        </view>
-      </view>
-
-      <view class="poster__hero">
-        <text class="poster__label">Distance / 今日跑量</text>
-        <view class="poster__distance">
-          <text class="poster__number display" style="font-size: {{distanceSize}}rpx">{{distance}}</text>
-          <text class="poster__unit">KM</text>
-        </view>
-      </view>
-
-      <view class="poster__stats">
-        <view class="poster-stat">
-          <text class="poster__label">Time</text>
-          <text class="poster-stat__value display">{{duration}}</text>
-        </view>
-        <view class="poster-stat">
-          <text class="poster__label">Pace</text>
-          <text class="poster-stat__value display">{{pace}}</text>
-        </view>
-        <view class="poster-stat">
-          <text class="poster__label">Feel</text>
-          <text class="poster-stat__value poster-stat__value--text">{{feeling}}</text>
-        </view>
-      </view>
-
-      <view class="poster__route">
-        <view class="poster-route">
-          <view class="poster-route__dot"></view>
-          <view class="poster-route__line"></view>
-          <view class="poster-route__bend"></view>
-          <view class="poster-route__line poster-route__line--short"></view>
-          <view class="poster-route__dot poster-route__dot--end"></view>
-        </view>
-        <text class="poster__route-name">{{routeName}}</text>
-      </view>
-
-      <view class="poster__gear">
-        <text class="poster__label">Gear / 今日装备</text>
-        <view class="poster__gear-list">
-          <view class="poster__gear-row" wx:for="{{gear}}" wx:key="id">
-            <text class="poster__gear-index display">{{item.indexLabel}}</text>
-            <view class="poster__gear-dot" style="background: {{item.accent}}"></view>
-            <text class="poster__gear-name">{{item.brand}} · {{item.name}}</text>
+      <view class="poster__body">
+        <view class="poster__top">
+          <view class="poster__brand">
+            <text class="poster__logo display">ROTD</text>
+            <text class="poster__brand-cn">ROTD</text>
           </view>
-          <text wx:if="{{gearMore}}" class="poster__gear-more">+{{gearMore}}</text>
-          <text wx:if="{{!gear.length}}" class="poster__gear-empty">今天轻装上阵</text>
+          <view class="poster__date">
+            <text class="poster__date-main display">{{dateLabel}}</text>
+            <text class="poster__date-sub">{{dayIndex}}</text>
+          </view>
+        </view>
+
+        <view class="poster__hero">
+          <text class="poster__label">Distance / 今日跑量</text>
+          <view class="poster__distance">
+            <text class="poster__number display" style="font-size: {{distanceSize}}rpx">{{distance}}</text>
+            <text class="poster__unit">KM</text>
+          </view>
+        </view>
+
+        <view class="poster__stats">
+          <view class="poster-stat">
+            <text class="poster__label">Time</text>
+            <text class="poster-stat__value display">{{duration}}</text>
+          </view>
+          <view class="poster-stat">
+            <text class="poster__label">Pace</text>
+            <text class="poster-stat__value display">{{pace}}</text>
+          </view>
+          <view class="poster-stat">
+            <text class="poster__label">Feel</text>
+            <text class="poster-stat__value poster-stat__value--text">{{feeling}}</text>
+          </view>
+        </view>
+
+        <view class="poster__route">
+          <view class="poster-route">
+            <view class="poster-route__dot"></view>
+            <view class="poster-route__line"></view>
+            <view class="poster-route__bend"></view>
+            <view class="poster-route__line poster-route__line--short"></view>
+            <view class="poster-route__dot poster-route__dot--end"></view>
+          </view>
+          <text class="poster__route-name">{{routeName}}</text>
+        </view>
+
+        <view class="poster__gear">
+          <text class="poster__label">Gear / 今日装备</text>
+          <view class="poster__gear-list">
+            <view class="poster__gear-row" wx:for="{{gear}}" wx:key="id">
+              <text class="poster__gear-index display">{{item.indexLabel}}</text>
+              <view class="poster__gear-dot" style="background: {{item.accent}}"></view>
+              <text class="poster__gear-name">{{item.brand}} · {{item.name}}</text>
+            </view>
+            <text wx:if="{{gearMore}}" class="poster__gear-more">+{{gearMore}}</text>
+            <text wx:if="{{!gear.length}}" class="poster__gear-empty">今天轻装上阵</text>
+          </view>
+        </view>
+
+        <view class="poster__note" wx:if="{{note && !photo}}">
+          <text class="poster__note-mark">“</text>
+          <text class="poster__note-text">{{note}}</text>
+        </view>
+
+        <view class="poster__footer">
+          <view class="poster__footer-left">
+            <text class="poster__footer-logo display">RUNNING OF THE DAY</text>
+            <text class="poster__footer-sub">{{dayIndex}} · 每日一跑</text>
+          </view>
+          <view wx:if="{{showNickname}}" class="poster__sign">
+            <text class="poster__sign-name">{{nickname}}</text>
+            <text class="poster__sign-sub">RUNNER</text>
+          </view>
         </view>
       </view>
 
-      <view class="poster__note" wx:if="{{note}}">
-        <text class="poster__note-mark">“</text>
-        <text class="poster__note-text">{{note}}</text>
-      </view>
-
-      <view class="poster__footer">
-        <view class="poster__footer-left">
-          <text class="poster__footer-logo display">RUNNING OF THE DAY</text>
-          <text class="poster__footer-sub">{{dayIndex}} · 每日一跑</text>
-        </view>
-        <view wx:if="{{showNickname}}" class="poster__sign">
-          <text class="poster__sign-name">{{nickname}}</text>
-          <text class="poster__sign-sub">RUNNER</text>
-        </view>
+      <view wx:if="{{photo && note}}" class="poster__photo-note">
+        <text class="poster__photo-note-text">{{note}}</text>
       </view>
     </view>
 
     <view class="poster-meta">
       <text class="poster-meta__spec">3:4 · 1080 × 1440</text>
+      <text wx:if="{{trackLabel}}" class="poster-meta__track">{{trackLabel}}</text>
       <text class="poster-meta__copy" bindtap="copyCaption">复制成绩文案</text>
     </view>
 
