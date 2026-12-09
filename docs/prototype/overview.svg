@@ -1,0 +1,225 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="2700" viewBox="0 0 1800 2700">
+  <defs>
+    <linearGradient id="sun" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E0C28F"/>
+      <stop offset="1" stop-color="#D8A58C"/>
+    </linearGradient>
+    <linearGradient id="night" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#16465F"/>
+      <stop offset="1" stop-color="#0B1624"/>
+    </linearGradient>
+    <style>
+      .cn { font-family: "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", Arial, sans-serif; }
+      .display { font-family: "DIN Alternate", "Helvetica Neue", Arial, sans-serif; }
+      .label { font-size: 18px; letter-spacing: 4px; fill: #6B7A86; font-weight: 600; }
+      .section { font-size: 30px; fill: #0B1624; font-weight: 700; }
+      .small { font-size: 15px; fill: #6B7A86; }
+      .body { font-size: 18px; fill: #16465F; }
+      .white { fill: #FFFFFF; }
+      .muted { fill: #6B7A86; }
+      .ink { fill: #0B1624; }
+      .sky { fill: #38BDF8; }
+      .sun { fill: #D8A58C; }
+    </style>
+  </defs>
+
+  <rect width="1800" height="2700" fill="#F3F7F9"/>
+
+  <!-- Header -->
+  <text x="80" y="92" class="cn label">RUNNING OF THE DAY / PROTOTYPE</text>
+  <text x="80" y="166" class="cn" font-size="58" font-weight="700" fill="#0B1624">把今天带走。</text>
+  <text x="80" y="204" class="cn" font-size="21" fill="#6B7A86">记录当天跑步与装备，生成一张 3:4 的跑步日报 · 首版可交互原型</text>
+  <text x="1720" y="92" text-anchor="end" class="cn label">ISSUE #2 · 2026.12.09</text>
+  <text x="1720" y="120" text-anchor="end" class="cn" font-size="17" fill="#16465F">v0.1 / 4 个页面 / 2 套海报模板</text>
+  <rect x="80" y="232" width="1640" height="1" fill="#DCE6EC"/>
+
+  <!-- Flow -->
+  <text x="80" y="278" class="cn label">01 / FLOW 主流程</text>
+  <text x="1720" y="278" text-anchor="end" class="cn small">默认 4 步 · 已有数据可从首页直达预览 · 所有数据本地保存</text>
+
+  <g>
+    <rect x="80" y="300" width="300" height="112" rx="16" fill="#0B1624"/>
+    <text x="104" y="330" class="display" font-size="15" fill="#E0C28F">01</text>
+    <text x="104" y="360" class="cn" font-size="23" font-weight="700" fill="#FFFFFF">首页 / 今日概览</text>
+    <text x="104" y="388" class="cn" font-size="15" fill="#A9BCC7">距离、装备、唯一主操作</text>
+
+    <text x="397" y="368" class="display" font-size="26" fill="#38BDF8">→</text>
+
+    <rect x="415" y="300" width="300" height="112" rx="16" fill="#FFFFFF" stroke="#DCE6EC"/>
+    <text x="439" y="330" class="display" font-size="15" fill="#D8A58C">02</text>
+    <text x="439" y="360" class="cn" font-size="23" font-weight="700" fill="#0B1624">数据 / 4 个关键值</text>
+    <text x="439" y="388" class="cn" font-size="15" fill="#6B7A86">距离、时长、路线、感受</text>
+
+    <text x="732" y="368" class="display" font-size="26" fill="#38BDF8">→</text>
+
+    <rect x="750" y="300" width="300" height="112" rx="16" fill="#FFFFFF" stroke="#DCE6EC"/>
+    <text x="774" y="330" class="display" font-size="15" fill="#D8A58C">03</text>
+    <text x="774" y="360" class="cn" font-size="23" font-weight="700" fill="#0B1624">装备 / 选择与排序</text>
+    <text x="774" y="388" class="cn" font-size="15" fill="#6B7A86">最多 5 件，顺序即海报顺序</text>
+
+    <text x="1067" y="368" class="display" font-size="26" fill="#38BDF8">→</text>
+
+    <rect x="1085" y="300" width="300" height="112" rx="16" fill="#FFFFFF" stroke="#DCE6EC"/>
+    <text x="1109" y="330" class="display" font-size="15" fill="#D8A58C">04</text>
+    <text x="1109" y="360" class="cn" font-size="23" font-weight="700" fill="#0B1624">预览 / 模板与署名</text>
+    <text x="1109" y="388" class="cn" font-size="15" fill="#6B7A86">日光 / 夜色，3:4 画布</text>
+
+    <text x="1402" y="368" class="display" font-size="26" fill="#38BDF8">→</text>
+
+    <rect x="1420" y="300" width="300" height="112" rx="16" fill="url(#sun)"/>
+    <text x="1444" y="330" class="display" font-size="15" fill="#7C4A12">05</text>
+    <text x="1444" y="360" class="cn" font-size="23" font-weight="700" fill="#0B1624">保存 / 分享</text>
+    <text x="1444" y="388" class="cn" font-size="15" fill="#5B431F">复制文案、转发、失败重试</text>
+  </g>
+
+  <!-- Core screens -->
+  <text x="80" y="482" class="cn label">02 / SCREENS 核心页面</text>
+  <text x="1720" y="482" text-anchor="end" class="cn small">截图由 npm run verify:devtools 自动生成 · iPhone 12/13 Pro · 基础库 3.18.2</text>
+
+  <!-- Screen 1 -->
+  <rect x="84" y="516" width="312" height="660" rx="22" fill="#0B1624" opacity="0.06"/>
+  <image href="screenshots/01-home-demo.png" x="80" y="510" width="300" height="646" preserveAspectRatio="xMidYMid slice"/>
+  <circle cx="104" cy="534" r="16" fill="#0B1624"/>
+  <text x="104" y="540" text-anchor="middle" class="display" font-size="15" fill="#FFFFFF">1</text>
+  <text x="80" y="1194" class="cn" font-size="24" font-weight="700" fill="#0B1624">首页 / 今日概览</text>
+  <text x="80" y="1224" class="cn" font-size="15" fill="#6B7A86">距离是绝对主角，其次是时间/配速/感受</text>
+  <text x="80" y="1248" class="cn" font-size="15" fill="#6B7A86">路线用抽象轨迹，不上真实地图</text>
+  <text x="80" y="1272" class="cn" font-size="15" fill="#6B7A86">空状态保留同一 Hero 卡片，不出现两块空白</text>
+
+  <!-- Screen 2 -->
+  <rect x="419" y="516" width="312" height="660" rx="22" fill="#0B1624" opacity="0.06"/>
+  <image href="screenshots/02b-run-edit-details.png" x="415" y="510" width="300" height="646" preserveAspectRatio="xMidYMid slice"/>
+  <circle cx="439" cy="534" r="16" fill="#0B1624"/>
+  <text x="439" y="540" text-anchor="middle" class="display" font-size="15" fill="#FFFFFF">2</text>
+  <text x="415" y="1194" class="cn" font-size="24" font-weight="700" fill="#0B1624">数据 / 只问必要字段</text>
+  <text x="415" y="1224" class="cn" font-size="15" fill="#6B7A86">距离 96rpx 大输入，配速自动计算</text>
+  <text x="415" y="1248" class="cn" font-size="15" fill="#6B7A86">感受 1–5 分段按钮，默认「刚好」</text>
+  <text x="415" y="1272" class="cn" font-size="15" fill="#6B7A86">一句话 60 字上限，实时计数</text>
+
+  <!-- Screen 3 -->
+  <rect x="754" y="516" width="312" height="660" rx="22" fill="#0B1624" opacity="0.06"/>
+  <image href="screenshots/03b-gear-library.png" x="750" y="510" width="300" height="646" preserveAspectRatio="xMidYMid slice"/>
+  <circle cx="774" cy="534" r="16" fill="#0B1624"/>
+  <text x="774" y="540" text-anchor="middle" class="display" font-size="15" fill="#FFFFFF">3</text>
+  <text x="750" y="1194" class="cn" font-size="24" font-weight="700" fill="#0B1624">装备 / 选择与排序</text>
+  <text x="750" y="1224" class="cn" font-size="15" fill="#6B7A86">已选面板置顶：序号、色点、上下移、移除</text>
+  <text x="750" y="1248" class="cn" font-size="15" fill="#6B7A86">跑鞋 / 服饰 / 配件三组，卡片勾选</text>
+  <text x="750" y="1272" class="cn" font-size="15" fill="#6B7A86">最多 5 件；未选装备也可继续</text>
+
+  <!-- Screen 4 -->
+  <rect x="1089" y="516" width="312" height="660" rx="22" fill="#0B1624" opacity="0.06"/>
+  <image href="screenshots/04-poster-day.png" x="1085" y="510" width="300" height="646" preserveAspectRatio="xMidYMid slice"/>
+  <circle cx="1109" cy="534" r="16" fill="#0B1624"/>
+  <text x="1109" y="540" text-anchor="middle" class="display" font-size="15" fill="#FFFFFF">4</text>
+  <text x="1085" y="1194" class="cn" font-size="24" font-weight="700" fill="#0B1624">预览 / 3:4 跑步日报</text>
+  <text x="1085" y="1224" class="cn" font-size="15" fill="#6B7A86">模板只换色，不换信息结构</text>
+  <text x="1085" y="1248" class="cn" font-size="15" fill="#6B7A86">装备最多 3 件，其余 +N 收口</text>
+  <text x="1085" y="1272" class="cn" font-size="15" fill="#6B7A86">导出失败内联提示 + 重试，不静默失败</text>
+
+  <rect x="80" y="1310" width="1640" height="1" fill="#DCE6EC"/>
+
+  <!-- Poster system -->
+  <text x="80" y="1356" class="cn label">03 / POSTER 海报系统</text>
+  <text x="750" y="1356" class="cn small">3:4 · 1080 × 1440 · 左右安全边距 72px · 底部品牌区约 160px</text>
+
+  <rect x="84" y="1386" width="312" height="660" rx="22" fill="#0B1624" opacity="0.06"/>
+  <image href="screenshots/04-poster-day.png" x="80" y="1380" width="300" height="646" preserveAspectRatio="xMidYMid slice"/>
+  <rect x="419" y="1386" width="312" height="660" rx="22" fill="#0B1624" opacity="0.06"/>
+  <image href="screenshots/05-poster-night.png" x="415" y="1380" width="300" height="646" preserveAspectRatio="xMidYMid slice"/>
+
+  <text x="750" y="1388" class="cn" font-size="19" font-weight="600" fill="#0B1624">日光 DAY</text>
+  <text x="750" y="1414" class="cn" font-size="15" fill="#6B7A86">纸面底色 + 落日圆，适合晨跑与白天分享</text>
+  <text x="750" y="1450" class="cn" font-size="19" font-weight="600" fill="#0B1624">夜色 NIGHT</text>
+  <text x="750" y="1476" class="cn" font-size="15" fill="#6B7A86">深海蓝渐变 + 白色数字，适合夜跑与强对比</text>
+
+  <!-- Type scale -->
+  <text x="1080" y="1388" class="cn label">TYPE SCALE</text>
+  <text x="1080" y="1418" class="cn" font-size="16" fill="#6B7A86">预览 rpx</text>
+  <text x="1240" y="1418" class="cn" font-size="16" fill="#6B7A86">1080 px</text>
+  <text x="1080" y="1448" class="cn" font-size="17" fill="#0B1624">距离数字</text>
+  <text x="1240" y="1448" class="display" font-size="17" fill="#16465F">196 → 316</text>
+  <text x="1080" y="1478" class="cn" font-size="17" fill="#0B1624">单位 / 日期</text>
+  <text x="1240" y="1478" class="display" font-size="17" fill="#16465F">30 → 48</text>
+  <text x="1080" y="1508" class="cn" font-size="17" fill="#0B1624">区块标签</text>
+  <text x="1240" y="1508" class="display" font-size="17" fill="#16465F">15 → 24</text>
+  <text x="1080" y="1538" class="cn" font-size="17" fill="#0B1624">时间 / 配速</text>
+  <text x="1240" y="1538" class="display" font-size="17" fill="#16465F">30 → 48</text>
+  <text x="1080" y="1568" class="cn" font-size="17" fill="#0B1624">装备 / 一句话</text>
+  <text x="1240" y="1568" class="display" font-size="17" fill="#16465F">19 / 21 → 31 / 34</text>
+  <text x="1080" y="1598" class="cn" font-size="17" fill="#0B1624">页脚品牌</text>
+  <text x="1240" y="1598" class="display" font-size="17" fill="#16465F">15 → 24</text>
+
+  <!-- Palette -->
+  <text x="750" y="1540" class="cn label">PALETTE</text>
+  <g>
+    <rect x="750" y="1560" width="34" height="34" rx="7" fill="#0B1624"/>
+    <rect x="808" y="1560" width="34" height="34" rx="7" fill="#16465F"/>
+    <rect x="866" y="1560" width="34" height="34" rx="7" fill="#38BDF8"/>
+    <rect x="924" y="1560" width="34" height="34" rx="7" fill="#E0C28F"/>
+    <rect x="982" y="1560" width="34" height="34" rx="7" fill="#D8A58C"/>
+    <rect x="1040" y="1560" width="34" height="34" rx="7" fill="#F3F7F9" stroke="#DCE6EC"/>
+    <text x="750" y="1614" class="cn" font-size="12" fill="#6B7A86">Ink</text>
+    <text x="808" y="1614" class="cn" font-size="12" fill="#6B7A86">Deep</text>
+    <text x="866" y="1614" class="cn" font-size="12" fill="#6B7A86">Sky</text>
+    <text x="924" y="1614" class="cn" font-size="12" fill="#6B7A86">Sun</text>
+    <text x="982" y="1614" class="cn" font-size="12" fill="#6B7A86">SunDeep</text>
+    <text x="1040" y="1614" class="cn" font-size="12" fill="#6B7A86">Paper</text>
+  </g>
+
+  <!-- Layout rules -->
+  <text x="750" y="1680" class="cn label">LAYOUT RULES</text>
+  <text x="750" y="1712" class="cn" font-size="17" fill="#16465F">• 距离占视觉面积约 1/3，是最先被看到的信息</text>
+  <text x="750" y="1742" class="cn" font-size="17" fill="#16465F">• 时间 / 配速 / 感受三等分，形成稳定横轴</text>
+  <text x="750" y="1772" class="cn" font-size="17" fill="#16465F">• 路线用抽象轨迹线 + 名称，规避位置隐私</text>
+  <text x="750" y="1802" class="cn" font-size="17" fill="#16465F">• 装备最多 3 行，剩余 +N；一句话最多 3 行</text>
+  <text x="750" y="1832" class="cn" font-size="17" fill="#16465F">• 底部品牌区固定：ROTD / NO.xxx / 昵称</text>
+
+  <text x="750" y="1888" class="cn label">EXPORT</text>
+  <text x="750" y="1920" class="cn" font-size="17" fill="#16465F">目标：PNG · 1080 × 1440 · 3:4</text>
+  <text x="750" y="1950" class="cn" font-size="17" fill="#16465F">实现：Canvas 2D → canvasToTempFilePath → saveImageToPhotosAlbum</text>
+  <text x="750" y="1988" class="cn" font-size="15" fill="#C2410C">原型阶段：预期失败态 + 重试入口</text>
+
+  <rect x="80" y="2056" width="1640" height="1" fill="#DCE6EC"/>
+
+  <!-- States -->
+  <text x="80" y="2102" class="cn label">04 / STATES 关键状态</text>
+  <text x="1720" y="2102" text-anchor="end" class="cn small">空数据 · 必填缺失 · 长文本 · 导出失败</text>
+
+  <rect x="84" y="2134" width="212" height="437" rx="16" fill="#0B1624" opacity="0.06"/>
+  <image href="screenshots/07-home-empty.png" x="80" y="2128" width="200" height="431" preserveAspectRatio="xMidYMid slice"/>
+  <text x="80" y="2586" class="cn" font-size="17" font-weight="600" fill="#0B1624">空数据 / 首页</text>
+  <text x="80" y="2610" class="cn" font-size="14" fill="#6B7A86">保留 Hero，主按钮变为记录</text>
+
+  <rect x="324" y="2134" width="212" height="437" rx="16" fill="#0B1624" opacity="0.06"/>
+  <image href="screenshots/02c-run-edit-validation.png" x="320" y="2128" width="200" height="431" preserveAspectRatio="xMidYMid slice"/>
+  <text x="320" y="2586" class="cn" font-size="17" font-weight="600" fill="#0B1624">必填缺失 / 字段级错误</text>
+  <text x="320" y="2610" class="cn" font-size="14" fill="#6B7A86">错误贴近字段，不使用全局 Toast</text>
+
+  <rect x="564" y="2134" width="212" height="437" rx="16" fill="#0B1624" opacity="0.06"/>
+  <image href="screenshots/06-poster-export-error.png" x="560" y="2128" width="200" height="431" preserveAspectRatio="xMidYMid slice"/>
+  <text x="560" y="2586" class="cn" font-size="17" font-weight="600" fill="#0B1624">导出失败 / 内联错误</text>
+  <text x="560" y="2610" class="cn" font-size="14" fill="#6B7A86">说明原因 + 重试，不静默失败</text>
+
+  <rect x="804" y="2134" width="212" height="437" rx="16" fill="#0B1624" opacity="0.06"/>
+  <image href="screenshots/09-poster-long-text.png" x="800" y="2128" width="200" height="431" preserveAspectRatio="xMidYMid slice"/>
+  <text x="800" y="2586" class="cn" font-size="17" font-weight="600" fill="#0B1624">长文本 / 5 件装备</text>
+  <text x="800" y="2610" class="cn" font-size="14" fill="#6B7A86">路线省略、一句话 3 行、装备 +N</text>
+
+  <!-- State notes -->
+  <text x="1080" y="2160" class="cn label">COVERAGE</text>
+  <text x="1080" y="2204" class="cn" font-size="19" font-weight="600" fill="#0B1624">数据缺失</text>
+  <text x="1080" y="2232" class="cn" font-size="16" fill="#6B7A86">距离 0.01–100 km，时长 &gt; 0，秒 0–59；保存时统一校验。</text>
+  <text x="1080" y="2280" class="cn" font-size="19" font-weight="600" fill="#0B1624">长文本</text>
+  <text x="1080" y="2308" class="cn" font-size="16" fill="#6B7A86">路线 24 字、一句话 60 字、装备 5 件；海报侧单行/三行截断。</text>
+  <text x="1080" y="2356" class="cn" font-size="19" font-weight="600" fill="#0B1624">空状态</text>
+  <text x="1080" y="2384" class="cn" font-size="16" fill="#6B7A86">首页与预览页各自有空态；不把用户留在死胡同。</text>
+  <text x="1080" y="2432" class="cn" font-size="19" font-weight="600" fill="#0B1624">导出失败</text>
+  <text x="1080" y="2460" class="cn" font-size="16" fill="#6B7A86">相册权限、写入失败、Canvas 异常共用错误条与重试入口。</text>
+  <text x="1080" y="2520" class="cn" font-size="15" fill="#C2410C">原型阶段：Canvas 导出尚未接入，保存会走到预期失败态。</text>
+  <text x="1080" y="2568" class="cn" font-size="16" fill="#16465F">详细字段、数据模型与取舍：docs/prototype/design-spec.md</text>
+
+  <!-- Footer -->
+  <rect x="80" y="2640" width="1640" height="1" fill="#DCE6EC"/>
+  <text x="80" y="2670" class="cn" font-size="15" fill="#6B7A86">Running of the Day · Prototype v0.1 · 2026.12.09</text>
+  <text x="1720" y="2670" text-anchor="end" class="cn" font-size="15" fill="#6B7A86">Issue #2 · docs/prototype/overview.svg</text>
+</svg>
