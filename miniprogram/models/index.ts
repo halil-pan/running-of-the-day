@@ -29,6 +29,30 @@ export interface BrandEntry {
   logo: string;
 }
 
+/** 归一化轨迹点：x/y 在轨迹包围盒内均为 0–1，y 向下，不含真实经纬度 */
+export interface TrackPoint {
+  x: number;
+  y: number;
+}
+
+/**
+ * 抽稀后的轨迹形状。
+ * `points` 不含绝对坐标（只保留形状），`aspect` 是包围盒宽高比，绘制时等比缩放。
+ */
+export interface TrackShape {
+  points: TrackPoint[];
+  aspect: number;
+  /** 抽稀前的原始记录点数，仅用于展示 */
+  sourceCount: number;
+}
+
+/** FIT 导入的可选指标：海报不展示，只存字段 */
+export interface RunMetrics {
+  avgHeartRate?: number;
+  cadence?: number;
+  calories?: number;
+}
+
 export interface RunRecord {
   date: string;
   distanceKm: number;
@@ -38,6 +62,19 @@ export interface RunRecord {
   feeling: RunFeeling;
   note: string;
   isDemo?: boolean;
+  /** 真实轨迹（FIT 导入）；没有时海报用装饰曲线 */
+  track?: TrackShape;
+  /** FIT 导入附带的心率/步频/卡路里 */
+  metrics?: RunMetrics;
+}
+
+/** 配图：跟随当天记录保存在本地，只存路径与元信息，不进 Storage 的二进制 */
+export interface PhotoMeta {
+  path: string;
+  width: number;
+  height: number;
+  bytes: number;
+  addedAt: string;
 }
 
 export interface DayEntry {
@@ -45,6 +82,7 @@ export interface DayEntry {
   gearIds: string[];
   template: PosterTemplate;
   showNickname: boolean;
+  photo?: PhotoMeta;
 }
 
 export interface Profile {

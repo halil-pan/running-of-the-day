@@ -1,4 +1,11 @@
-import type { DayEntry, GearItem, PosterTemplate, Profile, RunRecord } from '../models/index';
+import type {
+  DayEntry,
+  GearItem,
+  PhotoMeta,
+  PosterTemplate,
+  Profile,
+  RunRecord,
+} from '../models/index';
 import { DEMO_GEAR, DEMO_GEAR_ID_SET, DEMO_GEAR_IDS, buildDemoRun } from '../data/demo';
 import { findBrand } from '../data/brands';
 import { GEAR_SCHEMA_VERSION, GEAR_CATEGORY_ACCENT, migrateGearStore } from './gear-schema';
@@ -63,6 +70,31 @@ export function saveDayEntry(date: string, entry: DayEntry): void {
 export function saveRun(date: string, run: RunRecord): void {
   const entry = getDayEntry(date);
   saveDayEntry(date, { ...entry, run });
+}
+
+/** 配图跟随当天记录保留；`null` 表示移除 */
+export function saveDayPhoto(date: string, photo: PhotoMeta | null): void {
+  const entry = getDayEntry(date);
+  if (!photo) {
+    const next: DayEntry = { ...entry };
+    delete next.photo;
+    saveDayEntry(date, next);
+    return;
+  }
+  saveDayEntry(date, { ...entry, photo });
+}
+
+/** 所有已写入 Storage 的日期 key（用于配图容量兜底） */
+export function listDayDates(): string[] {
+  try {
+    const info = wx.getStorageInfoSync();
+    return info.keys
+      .filter((key) => key.startsWith(`${PREFIX}day:`))
+      .map((key) => key.slice(`${PREFIX}day:`.length))
+      .sort();
+  } catch (_error) {
+    return [];
+  }
 }
 
 export function saveGearSelection(date: string, gearIds: string[]): void {

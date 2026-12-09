@@ -14,6 +14,45 @@
     <text class="edit__sub">只记必要的数据，剩下的交给分享图。</text>
   </view>
 
+  <view class="fit-import">
+    <view class="fit-import__head">
+      <view class="fit-import__copy">
+        <text class="eyebrow">FIT Import</text>
+        <text class="fit-import__title">从运动手表导入</text>
+        <text class="fit-import__hint">选一个 .fit 文件，自动填距离、时长与轨迹；只在本机解析，解析完立即删除临时文件。</text>
+      </view>
+      <button class="btn btn--ghost fit-import__btn" bindtap="importFit" disabled="{{fitBusy}}">
+        {{fitBusy ? '解析中…' : '从 FIT 导入'}}
+      </button>
+    </view>
+
+    <text wx:if="{{fitError}}" class="fit-import__error">{{fitError}}</text>
+
+    <view wx:if="{{fitCells.length}}" class="fit-result">
+      <view class="fit-result__head">
+        <text class="fit-result__title">解析完成</text>
+        <text class="fit-result__file">{{fitFileName}}</text>
+      </view>
+      <view class="fit-result__grid">
+        <view class="fit-result__cell" wx:for="{{fitCells}}" wx:key="label">
+          <text class="fit-result__label">{{item.label}}</text>
+          <text class="fit-result__value">{{item.value}}</text>
+        </view>
+      </view>
+      <text wx:if="{{fitMissing}}" class="fit-result__missing">{{fitMissing}}</text>
+      <view class="fit-result__actions">
+        <button class="btn btn--primary fit-result__apply" bindtap="applyFit">写入当天记录</button>
+        <button class="btn btn--ghost fit-result__cancel" bindtap="dismissFit">取消</button>
+      </view>
+    </view>
+
+    <view wx:if="{{trackLabel}}" class="fit-track">
+      <text class="fit-track__dot"></text>
+      <text class="fit-track__text">{{trackLabel}} · 导出海报用真实轨迹</text>
+      <text class="fit-track__clear" bindtap="clearTrack">清除</text>
+    </view>
+  </view>
+
   <view class="form">
     <view class="field">
       <view class="field__head">
