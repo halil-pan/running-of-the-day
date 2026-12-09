@@ -72,6 +72,12 @@ async function main() {
     `SDK ${systemInfo.SDKVersion} · ${systemInfo.platform} ${systemInfo.model} · WeChat ${systemInfo.version}`,
   );
 
+  // 本地/CI 没有公众平台的指引配置，先把隐私授权前置 mock 成「已同意」，让常规导出链路照旧可跑。
+  // 拒绝与未配置两种情形由文末「隐私授权与错误判定顺序覆盖」单独 mock。
+  await miniProgram.mockWxMethod('requirePrivacyAuthorize', {
+    errMsg: 'requirePrivacyAuthorize:ok',
+  });
+
   miniProgram.on('console', (message) => {
     const text = (message.args || []).join(' ');
     console.log(`[console:${message.type}] ${text}`);
@@ -240,6 +246,102 @@ async function main() {
     }
   }
   await miniProgram.restoreWxMethod('saveImageToPhotosAlbum');
+
+  // --- 隐私授权与错误判定顺序覆盖（issue #3）-------------------------------
+  // 每条都 mock 掉 wx.requirePrivacyAuthorize / wx.saveImageToPhotosAlbum，再用页面上的
+  // saveFailure（供自动化读取的数据字段）判定实际走了哪条降级路径。
+  // 只有 ALBUM_DENIED 分支会调用 wx.openSetting，所以 PRIVACY_* 断言成立就等于「不再误跳设置页」。
+  await miniProgram.mockWxMethod('showModal', {
+    confirm: false,
+    cancel: true,
+    errMsg: 'showModal:ok',
+  });
+  await miniProgram.mockWxMethod('openSetting', { errMsg: 'openSetting:ok' });
+  await miniProgram.mockWxMethod('openPrivacyContract', { errMsg: 'openPrivacyContract:ok' });
+
+  const failureCases = [
+    {
+      name: '前置隐私授权被拒',
+      privacy: 'requirePrivacyAuthorize:fail privacy permission is not authorized',
+      album: 'saveImageToPhotosAlbum:fail privacy permission is not authorized',
+      expect: 'PRIVACY_DENIED',
+      expectError: '',
+      guide: '「需要同意隐私授权」+ 查看指引；不调 wx.openSetting',
+    },
+    {
+      name: '隐私未同意（兜底判定）',
+      privacy: 'requirePrivacyAuthorize:ok',
+      album: 'saveImageToPhotosAlbum:fail privacy permission is not authorized',
+      expect: 'PRIVACY_DENIED',
+      expectError: '',
+      guide: '「需要同意隐私授权」+ 查看指引；不调 wx.openSetting',
+    },
+    {
+      name: '指引未配置',
+      privacy: 'requirePrivacyAuthorize:ok',
+      album: 'saveImageToPhotosAlbum:fail api scope is not declared in the privacy agreement',
+      expect: 'PRIVACY_NOT_CONFIGURED',
+      expectError: '保存功能暂不可用，请稍后重试。',
+      guide: '记日志 + 内联错误条；不弹隐私引导，不调 wx.openSetting',
+    },
+    {
+      name: '相册权限被拒',
+      privacy: 'requirePrivacyAuthorize:ok',
+      album: 'saveImageToPhotosAlbum:fail auth deny',
+      expect: 'ALBUM_DENIED',
+      expectError: '',
+      guide: '「需要相册权限」+ 去设置；唯一调用 wx.openSetting 的分支',
+    },
+    {
+      name: '用户取消',
+      privacy: 'requirePrivacyAuthorize:ok',
+      album: 'saveImageToPhotosAlbum:fail cancel',
+      expect: 'ALBUM_CANCEL',
+      expectError: '',
+      guide: 'toast「已取消保存」；不弹窗',
+    },
+  ];
+
+  await miniProgram.reLaunch('/pages/poster/poster');
+  await sleep(1200);
+  page = await miniProgram.currentPage();
+
+  for (const item of failureCases) {
+    await miniProgram.mockWxMethod('requirePrivacyAuthorize', { errMsg: item.privacy });
+    await miniProgram.mockWxMethod('saveImageToPhotosAlbum', { errMsg: item.album });
+    await scrollTo(4000);
+    const button = await page.$('.poster-actions__main');
+    if (!button) {
+      throw new Error(`判定覆盖（${item.name}）：找不到「保存到相册」按钮`);
+    }
+    await button.tap();
+    for (let attempt = 0; attempt < 60; attempt += 1) {
+      if (!(await page.data('exporting'))) {
+        break;
+      }
+      await sleep(100);
+    }
+    await sleep(300);
+    const failure = await page.data('saveFailure');
+    const exportError = await page.data('exportError');
+    console.log(
+      `[save-failure] ${item.name}: saveFailure=${failure} exportError=${JSON.stringify(exportError)}`,
+    );
+    if (failure !== item.expect || exportError !== item.expectError) {
+      throw new Error(
+        `判定覆盖失败（${item.name}）：期望 saveFailure=${item.expect} exportError=${JSON.stringify(
+          item.expectError,
+        )}，实际 saveFailure=${failure} exportError=${JSON.stringify(exportError)}`,
+      );
+    }
+    console.log(`[save-failure] ${item.name}: 期望一致 → ${item.guide}`);
+  }
+
+  await miniProgram.restoreWxMethod('saveImageToPhotosAlbum');
+  await miniProgram.restoreWxMethod('requirePrivacyAuthorize');
+  await miniProgram.restoreWxMethod('showModal');
+  await miniProgram.restoreWxMethod('openSetting');
+  await miniProgram.restoreWxMethod('openPrivacyContract');
 
   await miniProgram.callWxMethod('setStorageSync', `rotd:v1:day:${date}`, demoEntry(date));
   await miniProgram.reLaunch('/pages/index/index');
