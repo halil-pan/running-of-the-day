@@ -40,10 +40,14 @@ npm run verify:devtools   # 启动开发者工具自动化，逐页截图并验�
 
 ## 索引
 
-| 文件 | 内容 |
-| --- | --- |
-| [prototype/design-spec.md](prototype/design-spec.md) | 主流程、海报规格、模板、状态覆盖与存储结构 |
-| [prototype/overview.png](prototype/overview.png) | 原型总览图 |
-| [prototype/screenshots/](prototype/screenshots/) | 页面截图与导出图 |
-| [decisions/0001-wechat-miniprogram-stack.md](decisions/0001-wechat-miniprogram-stack.md) | 技术选型记录 |
-| [decisions/0002-mvp-scope-and-export.md](decisions/0002-mvp-scope-and-export.md) | MVP 范围与导出实现 |
+| 文件                                                                                     | 内容                                          |
+| ---------------------------------------------------------------------------------------- | --------------------------------------------- |
+| [prototype/design-spec.md](prototype/design-spec.md)                                     | 主流程、海报规格、模板、状态覆盖与存储结构    |
+| [prototype/overview.png](prototype/overview.png)                                         | 原型总览图                                    |
+| [prototype/screenshots/](prototype/screenshots/)                                         | 页面截图与导出图                              |
+| [decisions/0001-wechat-miniprogram-stack.md](decisions/0001-wechat-miniprogram-stack.md) | 技术选型记录                                  |
+| [decisions/0002-mvp-scope-and-export.md](decisions/0002-mvp-scope-and-export.md)         | MVP 范围与导出实现                            |
+| [release/privacy-guide.md](release/privacy-guide.md)                                     | 《隐私保护指引》填写草稿                      |
+| [release/privacy-authorize.md](release/privacy-authorize.md)                             | 是否显式前置调用 `wx.requirePrivacyAuthorize` |
+| [release/device-checklist.md](release/device-checklist.md)                               | 拿到 AppID 后的真机验收清单                   |
+| [release/submission.md](release/submission.md)                                           | 提审材料清单（截图 / 文案 / 类目 / 驳回点）   |
