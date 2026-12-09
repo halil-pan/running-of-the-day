@@ -13,9 +13,9 @@ const outDir = path.join(projectPath, 'docs/prototype/screenshots');
 const GEAR_KEY = 'rotd:v1:gear:v2';
 const LEGACY_GEAR_KEY = 'rotd:v1:gear';
 
-/** 基线导出图的日期（origin/main 的 11-export-canvas-day.png 在 2025-12-09 生成）。
+/** 基线导出图的日期（origin/main 的 11-export-canvas-day.png 在 2026-12-09 生成）。
  *  海报基线对比用固定日期，避免跨天后 `todayKey()` 变了导致日期/期号不同。 */
-const BASELINE_DATE = '2025-12-09';
+const BASELINE_DATE = '2026-12-09';
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
