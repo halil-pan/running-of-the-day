@@ -60,7 +60,10 @@
   <view class="gear-strip">
     <view class="between">
       <text class="eyebrow">Gear / 今日装备</text>
-      <text class="gear-strip__action" bindtap="openGear">{{gear.length ? '调整' : '选择'}}</text>
+      <view class="gear-strip__ops">
+        <text class="gear-strip__action gear-strip__action--soft" bindtap="openGearManage">管理</text>
+        <text class="gear-strip__action" bindtap="openGear">{{gear.length ? '调整' : '选择'}}</text>
+      </view>
     </view>
 
     <view wx:if="{{gear.length}}" class="gear-strip__list">

@@ -32,10 +32,6 @@
       {
         "type": "folder",
         "value": "docs"
-      },
-      {
-        "type": "folder",
-        "value": "assets"
       }
     ],
     "include": []

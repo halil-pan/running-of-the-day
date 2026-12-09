@@ -1,4 +1,6 @@
 import type { GearItem, PosterTemplate } from '../models/index';
+import { GEAR_LOGO_SIZE, preloadGearLogos } from './brand-logo';
+import type { GearLogoMap } from './brand-logo';
 
 export const POSTER_WIDTH = 1080;
 export const POSTER_HEIGHT = 1440;
@@ -357,6 +359,7 @@ function drawGear(
   theme: Theme,
   pad: number,
   contentWidth: number,
+  logos: GearLogoMap,
 ): void {
   fillSpacedText(ctx, 'GEAR / 今日装备', pad, 960, 24, theme.muted, 4, '600', FONT_CN);
 
@@ -371,20 +374,26 @@ function drawGear(
     const y = rowStart + index * rowGap;
     fillText(ctx, `0${index + 1}`, pad, y, 24, theme.muted, '400', FONT_DISPLAY);
 
-    ctx.fillStyle = item.accent;
-    ctx.beginPath();
-    ctx.arc(pad + 52, y - 10, 6, 0, Math.PI * 2);
-    ctx.fill();
+    const logo = logos.get(item);
+    if (logo) {
+      // 品牌 Logo：30 × 30，垂直居中原色点位置；缺图时退回色点
+      ctx.drawImage(logo, pad + 36, y - 10 - GEAR_LOGO_SIZE / 2, GEAR_LOGO_SIZE, GEAR_LOGO_SIZE);
+    } else {
+      ctx.fillStyle = item.accent;
+      ctx.beginPath();
+      ctx.arc(pad + 52, y - 10, 6, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     const name = truncateText(
       ctx,
       `${item.brand} · ${item.name}`,
-      contentWidth - 100,
+      contentWidth - 106,
       31,
       '400',
       FONT_CN,
     );
-    fillText(ctx, name, pad + 72, y, 31, theme.textSoft, '400', FONT_CN);
+    fillText(ctx, name, pad + 78, y, 31, theme.textSoft, '400', FONT_CN);
   });
 
   if (model.gearMore > 0) {
@@ -450,7 +459,11 @@ function drawFooter(ctx: Ctx, model: CanvasPosterModel, theme: Theme, pad: numbe
   );
 }
 
-export function drawPoster(canvas: CanvasNode, model: CanvasPosterModel): void {
+/**
+ * 绘制海报。装备行需要品牌 Logo，必须先异步预载图片（`canvas.createImage()`），
+ * 所以这里是 async：调用方要 await 完成后再 canvasToTempFilePath。
+ */
+export async function drawPoster(canvas: CanvasNode, model: CanvasPosterModel): Promise<void> {
   canvas.width = POSTER_WIDTH;
   canvas.height = POSTER_HEIGHT;
 
@@ -467,7 +480,11 @@ export function drawPoster(canvas: CanvasNode, model: CanvasPosterModel): void {
   drawHero(ctx, model, theme, pad, contentWidth);
   drawStats(ctx, model, theme, pad);
   drawRoute(ctx, model, theme, pad, contentWidth);
-  drawGear(ctx, model, theme, pad, contentWidth);
+
+  // Logo 加载失败不会抛错，逐行回退到色点
+  const logos = await preloadGearLogos(canvas, model.gear.slice(0, 3), theme.text);
+  drawGear(ctx, model, theme, pad, contentWidth, logos);
+
   drawNote(ctx, model, theme, pad, contentWidth);
   drawFooter(ctx, model, theme, pad);
 }

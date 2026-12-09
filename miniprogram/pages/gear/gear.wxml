@@ -9,6 +9,7 @@
     <text class="eyebrow">The Kit</text>
     <text class="gear-head__title">今天上脚了什么？</text>
     <text class="gear-head__sub">选进分享图，顺序就是海报里的顺序。</text>
+    <text class="gear-head__link" bindtap="openManage">管理装备库 →</text>
   </view>
 
   <view class="selected">
@@ -70,7 +71,7 @@
       <input
         class="add-form__input"
         value="{{newBrand}}"
-        placeholder="品牌，例如 Nike"
+        placeholder="品牌，例如 Nike（收录的品牌会自动配 Logo）"
         placeholder-class="input-placeholder"
         maxlength="20"
         bindinput="onBrandInput"
@@ -119,6 +120,6 @@
 
   <view class="gear-actions">
     <button class="btn btn--primary" bindtap="goNext">下一步：预览分享图</button>
-    <text class="gear-actions__hint">未选装备也可以生成，海报里会留空。</text>
+    <text class="gear-actions__hint">未选装备也可以生成，海报里会显示「今天轻装上阵」。</text>
   </view>
 </view>

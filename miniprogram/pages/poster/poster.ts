@@ -336,7 +336,7 @@ Page({
 
     try {
       const canvas = await this.getPosterCanvas();
-      drawPoster(canvas, {
+      await drawPoster(canvas, {
         template: this.data.template,
         distance: this.data.distance,
         duration: this.data.duration,

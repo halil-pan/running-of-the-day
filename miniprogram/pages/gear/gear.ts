@@ -1,7 +1,11 @@
 import type { GearCategory, GearItem } from '../../models/index';
-import { GEAR_CATEGORY_ACCENT, GEAR_CATEGORY_ORDER } from '../../data/demo';
+import {
+  GEAR_CATEGORY_ACCENT,
+  GEAR_CATEGORY_LABELS,
+  GEAR_CATEGORY_ORDER,
+} from '../../services/gear-schema';
+import { findBrand } from '../../data/brands';
 import { addGear, getDayEntry, getGearLibrary, saveGearSelection } from '../../services/storage';
-import { CATEGORY_LABELS } from '../../utils/format';
 import { todayKey } from '../../utils/date';
 
 type InputEvent = WechatMiniprogram.CustomEvent<{ value: string }>;
@@ -42,7 +46,7 @@ const MAX_GEAR = 5;
 function toView(item: GearItem, selectedIds: string[]): GearView {
   return {
     ...item,
-    categoryLabel: CATEGORY_LABELS[item.category],
+    categoryLabel: GEAR_CATEGORY_LABELS[item.category],
     selected: selectedIds.includes(item.id),
   };
 }
@@ -60,7 +64,7 @@ Page({
     newCategory: 'shoes',
     categories: GEAR_CATEGORY_ORDER.map((value) => ({
       value,
-      label: CATEGORY_LABELS[value],
+      label: GEAR_CATEGORY_LABELS[value],
     })),
     addError: '',
   } as GearData,
@@ -78,18 +82,20 @@ Page({
 
   refresh() {
     const entry = getDayEntry(this.data.dateKey);
+    // 全库用于解析已选（含已归档），分组只用未归档的
     const library = getGearLibrary();
+    const active = library.filter((item) => !item.archived);
     const selected = entry.gearIds
       .map((id) => library.find((item) => item.id === id))
       .filter((item): item is GearItem => Boolean(item))
       .map((item) => toView(item, entry.gearIds));
     const groups = GEAR_CATEGORY_ORDER.map((category) => {
-      const items = library
+      const items = active
         .filter((item) => item.category === category)
         .map((item) => toView(item, entry.gearIds));
       return {
         category,
-        label: CATEGORY_LABELS[category],
+        label: GEAR_CATEGORY_LABELS[category],
         items,
       };
     }).filter((group) => group.items.length > 0);
@@ -171,12 +177,14 @@ Page({
     const item = addGear({
       name,
       brand,
+      brandId: findBrand(brand)?.id,
       category: this.data.newCategory,
       accent: GEAR_CATEGORY_ACCENT[this.data.newCategory],
     });
 
     const ids = this.data.selected.map((entry) => entry.id);
-    if (ids.length < MAX_GEAR) {
+    const autoSelected = ids.length < MAX_GEAR;
+    if (autoSelected) {
       ids.push(item.id);
     }
     saveGearSelection(this.data.dateKey, ids);
@@ -189,7 +197,14 @@ Page({
       addError: '',
     });
     this.refresh();
-    wx.showToast({ title: '已加入装备库', icon: 'success' });
+    wx.showToast({
+      title: autoSelected ? '已加入并选中' : `已入库，今天最多 ${MAX_GEAR} 件`,
+      icon: 'none',
+    });
+  },
+
+  openManage() {
+    wx.navigateTo({ url: '/pages/gear-manage/gear-manage' });
   },
 
   goNext() {

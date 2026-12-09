@@ -1,53 +1,51 @@
-import type { GearCategory, GearItem, RunRecord } from '../models/index';
+import type { GearItem, RunRecord } from '../models/index';
 import { todayKey } from '../utils/date';
-
-export const GEAR_CATEGORY_ORDER: GearCategory[] = ['shoes', 'apparel', 'accessory'];
-
-export const GEAR_CATEGORY_ACCENT: Record<GearCategory, string> = {
-  shoes: '#E0C28F',
-  apparel: '#38BDF8',
-  accessory: '#D8A58C',
-};
 
 export const DEMO_GEAR: GearItem[] = [
   {
     id: 'gear-vaporfly',
     name: 'Vaporfly 3',
     brand: 'Nike',
+    brandId: 'nike',
     category: 'shoes',
     accent: '#E0C28F',
   },
   {
-    id: 'gear-van-cortlandt',
-    name: 'Van Cortlandt Singlet',
-    brand: 'Tracksmith',
-    category: 'apparel',
-    accent: '#38BDF8',
-  },
-  {
-    id: 'gear-forerunner',
-    name: 'Forerunner 965',
-    brand: 'Garmin',
-    category: 'accessory',
-    accent: '#D8A58C',
+    id: 'gear-adizero',
+    name: 'Adizero Adios Pro 4',
+    brand: 'adidas',
+    brandId: 'adidas',
+    category: 'shoes',
+    accent: '#8AA9BC',
   },
   {
     id: 'gear-aeroswift',
-    name: 'Aeroswift Shorts',
+    name: 'Aeroswift Singlet',
     brand: 'Nike',
-    category: 'apparel',
-    accent: '#8AA9BC',
+    brandId: 'nike',
+    category: 'top',
+    accent: '#38BDF8',
   },
   {
     id: 'gear-gocap',
     name: 'GOCap',
     brand: 'Ciele',
-    category: 'accessory',
-    accent: '#E0C28F',
+    category: 'hat',
+    accent: '#D8A58C',
+  },
+  {
+    id: 'gear-forerunner',
+    name: 'Forerunner 965',
+    brand: 'Garmin',
+    category: 'other',
+    accent: '#A5B2BB',
   },
 ];
 
-export const DEMO_GEAR_IDS = ['gear-vaporfly', 'gear-van-cortlandt', 'gear-forerunner'];
+export const DEMO_GEAR_IDS = ['gear-vaporfly', 'gear-adizero', 'gear-gocap'];
+
+/** 示例数据的装备 id，用于「清空示例」时把示例装备一起清掉 */
+export const DEMO_GEAR_ID_SET = DEMO_GEAR.map((item) => item.id);
 
 export function buildDemoRun(date = todayKey()): RunRecord {
   return {
