@@ -1,0 +1,12 @@
+node_modules/
+miniprogram/miniprogram_npm/
+package-lock.json
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+*.ico
+docs/prototype/screenshots/
+project.private.config.json
+assets/

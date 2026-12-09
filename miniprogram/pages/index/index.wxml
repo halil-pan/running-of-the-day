@@ -1,0 +1,91 @@
+<view class="page home">
+  <view class="between home__top">
+    <text class="eyebrow">Running of the Day</text>
+    <view wx:if="{{hasDemo}}" class="tag tag--sun">示例数据</view>
+  </view>
+
+  <view class="home__date">
+    <text class="home__date-main">{{dateCn}}</text>
+    <text class="home__date-sub">{{weekday}} · {{issue}}</text>
+  </view>
+
+  <view class="hero">
+    <view class="hero__glow"></view>
+    <view class="between hero__head">
+      <text class="hero__eyebrow">Today's Run</text>
+      <text wx:if="{{hasRun}}" class="hero__time display">{{startingTime}}</text>
+    </view>
+
+    <block wx:if="{{hasRun}}">
+      <view class="hero__distance">
+        <text class="hero__number display" style="font-size: {{distanceSize}}rpx">{{distance}}</text>
+        <text class="hero__unit">KM</text>
+      </view>
+
+      <view class="hero__stats">
+        <view class="stat">
+          <text class="stat__label">时间</text>
+          <text class="stat__value display">{{duration}}</text>
+        </view>
+        <view class="stat">
+          <text class="stat__label">配速</text>
+          <text class="stat__value display">{{pace}}</text>
+        </view>
+        <view class="stat">
+          <text class="stat__label">感受</text>
+          <text class="stat__value stat__value--text">{{feeling}}</text>
+        </view>
+      </view>
+
+      <view class="hero__route">
+        <view class="route">
+          <view class="route__dot"></view>
+          <view class="route__dash"></view>
+          <view class="route__turn"></view>
+          <view class="route__dash route__dash--short"></view>
+          <view class="route__dot route__dot--end"></view>
+        </view>
+        <text class="hero__route-name">{{routeName}}</text>
+      </view>
+    </block>
+
+    <block wx:else>
+      <view class="hero__empty">
+        <text class="hero__empty-title">今天还没有跑</text>
+        <text class="hero__empty-copy">把跑过的路记下来，晚上就能带走一张。</text>
+      </view>
+    </block>
+  </view>
+
+  <view class="gear-strip">
+    <view class="between">
+      <text class="eyebrow">Gear / 今日装备</text>
+      <text class="gear-strip__action" bindtap="openGear">{{gear.length ? '调整' : '选择'}}</text>
+    </view>
+
+    <view wx:if="{{gear.length}}" class="gear-strip__list">
+      <view class="gear-pill" wx:for="{{gear}}" wx:key="id">
+        <view class="gear-pill__dot" style="background: {{item.accent}}"></view>
+        <text class="gear-pill__name">{{item.name}}</text>
+      </view>
+    </view>
+    <view wx:else class="gear-strip__empty" bindtap="openGear">
+      <text>还没选装备，选一下今天上脚的。</text>
+      <text class="gear-strip__arrow">→</text>
+    </view>
+  </view>
+
+  <view class="home__actions">
+    <button class="btn btn--primary" bindtap="openPoster">
+      {{hasRun ? '生成今日分享图' : '记录今天的跑步'}}
+    </button>
+    <button wx:if="{{hasRun}}" class="btn btn--ghost home__second" bindtap="openEdit">
+      编辑数据
+    </button>
+  </view>
+
+  <view class="home__foot">
+    <text class="home__foot-copy">数据仅保存在本机 · v{{version}}</text>
+    <text wx:if="{{hasDemo}}" class="home__reset" bindtap="clearDemo">清空示例</text>
+  </view>
+</view>

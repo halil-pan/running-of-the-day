@@ -1,0 +1,178 @@
+page {
+  --ink: #0b1624;
+  --ink-soft: #16465f;
+  --sky: #38bdf8;
+  --sun: #e0c28f;
+  --sun-deep: #d8a58c;
+  --paper: #f3f7f9;
+  --surface: #ffffff;
+  --muted: #6b7a86;
+  --line: #dce6ec;
+  --danger: #c2410c;
+
+  background: var(--paper);
+  color: var(--ink);
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 30rpx;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+view,
+text,
+input,
+textarea,
+button,
+picker {
+  box-sizing: border-box;
+}
+
+.page {
+  min-height: 100vh;
+  padding: 32rpx 40rpx calc(56rpx + env(safe-area-inset-bottom));
+}
+
+.row {
+  display: flex;
+  align-items: center;
+}
+
+.between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.eyebrow {
+  font-size: 20rpx;
+  font-weight: 600;
+  letter-spacing: 4rpx;
+  line-height: 1.4;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.display {
+  font-family: 'DIN Alternate', 'Helvetica Neue', Arial, sans-serif;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -2rpx;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.hairline {
+  height: 1rpx;
+  background: var(--line);
+}
+
+.card {
+  background: var(--surface);
+  border-radius: 28rpx;
+}
+
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 104rpx;
+  margin: 0;
+  padding: 0 32rpx;
+  border: none;
+  border-radius: 24rpx;
+  font-family: inherit;
+  font-size: 30rpx;
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* 覆盖小程序 button 默认的 184px 宽度 */
+button.btn {
+  width: 100%;
+}
+
+.btn::after {
+  border: none;
+}
+
+.btn--primary {
+  color: var(--ink);
+  background: linear-gradient(120deg, var(--sun) 0%, var(--sun-deep) 100%);
+}
+
+.btn--dark {
+  color: #ffffff;
+  background: var(--ink);
+}
+
+.btn--ghost {
+  color: var(--ink);
+  background: transparent;
+  border: 2rpx solid var(--line);
+}
+
+.btn--small {
+  width: auto;
+  height: 72rpx;
+  padding: 0 28rpx;
+  border-radius: 18rpx;
+  font-size: 26rpx;
+}
+
+.btn[disabled] {
+  opacity: 0.45;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  height: 44rpx;
+  padding: 0 16rpx;
+  border-radius: 999rpx;
+  font-size: 20rpx;
+  font-weight: 600;
+  letter-spacing: 1rpx;
+}
+
+.tag--sky {
+  color: #075985;
+  background: rgba(56, 189, 248, 0.16);
+}
+
+.tag--sun {
+  color: #7c4a12;
+  background: rgba(224, 194, 143, 0.28);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+}
+
+.steps {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  padding-bottom: 30rpx;
+  border-bottom: 1rpx solid var(--line);
+}
+
+.step {
+  font-size: 20rpx;
+  font-weight: 600;
+  letter-spacing: 2rpx;
+  color: #a5b2bb;
+}
+
+.step--active {
+  color: var(--ink);
+}
+
+.input-placeholder {
+  color: #b3c0c8;
+}

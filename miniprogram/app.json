@@ -1,0 +1,20 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/run-edit/run-edit",
+    "pages/gear/gear",
+    "pages/poster/poster"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#F3F7F9",
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "今日跑步",
+    "backgroundColor": "#F3F7F9",
+    "backgroundTextStyle": "dark"
+  },
+  "style": "v2",
+  "componentFramework": "glass-easel",
+  "glassEaselWebview": true,
+  "lazyCodeLoading": "requiredComponents",
+  "sitemapLocation": "sitemap.json"
+}

@@ -1,0 +1,17 @@
+# dependencies
+node_modules/
+
+# 微信开发者工具 npm 构建产物（由工具生成）
+miniprogram/miniprogram_npm/
+
+# 开发者本机私有配置（AppID、编译模式等）
+project.private.config.json
+
+# 系统与日志
+.DS_Store
+*.log
+
+# 本地验证产物
+coverage/
+dist/
+.tmp/

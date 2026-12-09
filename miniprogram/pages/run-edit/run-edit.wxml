@@ -1,0 +1,156 @@
+<view class="page edit">
+  <view class="steps">
+    <text class="step step--active">01 数据</text>
+    <text class="step">02 装备</text>
+    <text class="step">03 分享</text>
+  </view>
+
+  <view class="edit__head">
+    <view class="between">
+      <text class="eyebrow">Run Log</text>
+      <view wx:if="{{isDemo}}" class="tag tag--sun">示例</view>
+    </view>
+    <text class="edit__title">今天跑了多少？</text>
+    <text class="edit__sub">只记必要的数据，剩下的交给分享图。</text>
+  </view>
+
+  <view class="form">
+    <view class="field">
+      <view class="field__head">
+        <text class="field__label">日期</text>
+        <text class="field__meta">当日记录</text>
+      </view>
+      <view class="date-row">
+        <text class="date-row__main">{{dateLabel}}</text>
+        <text class="date-row__sub">{{weekday}}</text>
+      </view>
+    </view>
+
+    <view class="field field--distance">
+      <view class="field__head">
+        <text class="field__label">距离</text>
+        <text class="field__meta">公里</text>
+      </view>
+      <view class="distance-row">
+        <input
+          class="distance-input display"
+          type="digit"
+          value="{{distanceInput}}"
+          placeholder="0.00"
+          placeholder-class="input-placeholder"
+          maxlength="6"
+          bindinput="onDistanceInput"
+        />
+        <text class="distance-unit">KM</text>
+      </view>
+      <text wx:if="{{errors.distance}}" class="field__error">{{errors.distance}}</text>
+    </view>
+
+    <view class="field">
+      <view class="field__head">
+        <text class="field__label">时长</text>
+        <text class="field__meta">分 : 秒</text>
+      </view>
+      <view class="duration-row">
+        <input
+          class="duration-input display"
+          type="number"
+          value="{{minutesInput}}"
+          placeholder="00"
+          placeholder-class="input-placeholder"
+          maxlength="3"
+          bindinput="onMinutesInput"
+        />
+        <text class="duration-colon display">:</text>
+        <input
+          class="duration-input display"
+          type="number"
+          value="{{secondsInput}}"
+          placeholder="00"
+          placeholder-class="input-placeholder"
+          maxlength="2"
+          bindinput="onSecondsInput"
+        />
+        <text class="duration-unit">MIN / SEC</text>
+      </view>
+      <text wx:if="{{errors.duration}}" class="field__error">{{errors.duration}}</text>
+    </view>
+
+    <view class="pace-card">
+      <view>
+        <text class="pace-card__label">自动配速</text>
+        <text class="pace-card__value display">{{paceLabel}}</text>
+      </view>
+      <text class="pace-card__unit">/ KM</text>
+    </view>
+
+    <view class="field">
+      <view class="field__head">
+        <text class="field__label">出发时间</text>
+        <text class="field__meta">选填</text>
+      </view>
+      <picker mode="time" value="{{startedAt}}" bindchange="onTimeChange">
+        <view class="time-picker">
+          <text class="time-picker__value display">{{startedAt}}</text>
+          <text class="time-picker__action">调整</text>
+        </view>
+      </picker>
+    </view>
+
+    <view class="field">
+      <view class="field__head">
+        <text class="field__label">路线</text>
+        <text class="field__meta">选填</text>
+      </view>
+      <input
+        class="text-input"
+        value="{{routeName}}"
+        placeholder="例如：滨江绿道 · 北岸折返"
+        placeholder-class="input-placeholder"
+        maxlength="24"
+        bindinput="onRouteInput"
+      />
+    </view>
+
+    <view class="field">
+      <view class="field__head">
+        <text class="field__label">训练感受</text>
+        <text class="field__meta">{{feelings[feeling - 1].label}}</text>
+      </view>
+      <view class="feelings">
+        <view
+          wx:for="{{feelings}}"
+          wx:key="value"
+          class="feeling {{feeling === item.value ? 'feeling--active' : ''}}"
+          data-value="{{item.value}}"
+          bindtap="onFeelingTap"
+        >
+          <text class="feeling__index display">0{{item.value}}</text>
+          <text class="feeling__label">{{item.label}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="field">
+      <view class="field__head">
+        <text class="field__label">一句话</text>
+        <text class="field__meta">{{noteCount}} / 60</text>
+      </view>
+      <textarea
+        class="note-input"
+        value="{{note}}"
+        placeholder="今天的风、最后两公里，或者什么都不说。"
+        placeholder-class="input-placeholder"
+        maxlength="60"
+        auto-height
+        bindinput="onNoteInput"
+      />
+      <text wx:if="{{errors.note}}" class="field__error">{{errors.note}}</text>
+    </view>
+  </view>
+
+  <view class="edit__actions">
+    <button class="btn btn--primary" bindtap="save">保存并选择装备</button>
+    <button class="btn btn--ghost edit__cancel" bindtap="cancel">取消</button>
+  </view>
+</view>

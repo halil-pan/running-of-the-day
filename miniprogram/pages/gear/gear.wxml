@@ -1,0 +1,124 @@
+<view class="page gear-page">
+  <view class="steps">
+    <text class="step">01 数据</text>
+    <text class="step step--active">02 装备</text>
+    <text class="step">03 分享</text>
+  </view>
+
+  <view class="gear-head">
+    <text class="eyebrow">The Kit</text>
+    <text class="gear-head__title">今天上脚了什么？</text>
+    <text class="gear-head__sub">选进分享图，顺序就是海报里的顺序。</text>
+  </view>
+
+  <view class="selected">
+    <view class="between">
+      <text class="eyebrow">Selected / 今日装备</text>
+      <text class="selected__count display">{{selectedCount}} / {{maxGear}}</text>
+    </view>
+
+    <view wx:if="{{selected.length}}" class="selected__list">
+      <view class="selected-item" wx:for="{{selected}}" wx:key="id">
+        <text class="selected-item__index display">0{{index + 1}}</text>
+        <view class="selected-item__body">
+          <view class="row">
+            <view class="selected-item__dot" style="background: {{item.accent}}"></view>
+            <text class="selected-item__name">{{item.name}}</text>
+          </view>
+          <text class="selected-item__brand">{{item.brand}} · {{item.categoryLabel}}</text>
+        </view>
+        <view class="selected-item__ops">
+          <view
+            class="op"
+            data-index="{{index}}"
+            data-dir="up"
+            bindtap="moveGear"
+          >↑</view>
+          <view
+            class="op"
+            data-index="{{index}}"
+            data-dir="down"
+            bindtap="moveGear"
+          >↓</view>
+          <view class="op op--remove" data-id="{{item.id}}" bindtap="removeGear">×</view>
+        </view>
+      </view>
+    </view>
+    <view wx:else class="selected__empty">
+      还没选装备。下面挑几件今天上脚的，或者新建一件。
+    </view>
+  </view>
+
+  <view class="library">
+    <view class="between library__head">
+      <text class="eyebrow">Locker / 装备库</text>
+      <text class="library__action" bindtap="toggleAddForm">
+        {{showAddForm ? '收起' : '+ 新装备'}}
+      </text>
+    </view>
+
+    <view wx:if="{{showAddForm}}" class="add-form">
+      <text class="add-form__title">添加装备</text>
+      <input
+        class="add-form__input"
+        value="{{newName}}"
+        placeholder="名称，例如 Vaporfly 3"
+        placeholder-class="input-placeholder"
+        maxlength="24"
+        bindinput="onNameInput"
+      />
+      <input
+        class="add-form__input"
+        value="{{newBrand}}"
+        placeholder="品牌，例如 Nike"
+        placeholder-class="input-placeholder"
+        maxlength="20"
+        bindinput="onBrandInput"
+      />
+      <view class="add-form__categories">
+        <view
+          wx:for="{{categories}}"
+          wx:key="value"
+          class="category-chip {{newCategory === item.value ? 'category-chip--active' : ''}}"
+          data-value="{{item.value}}"
+          bindtap="onCategoryTap"
+        >{{item.label}}</view>
+      </view>
+      <text wx:if="{{addError}}" class="add-form__error">{{addError}}</text>
+      <button class="btn btn--dark add-form__submit" bindtap="submitAdd">加入装备库</button>
+    </view>
+
+    <view wx:for="{{groups}}" wx:key="category" wx:for-item="group" class="group">
+      <view class="group__head">
+        <text class="group__title">{{group.label}}</text>
+        <text class="group__count">{{group.items.length}}</text>
+      </view>
+      <view class="gear-grid">
+        <view
+          wx:for="{{group.items}}"
+          wx:key="id"
+          wx:for-item="gear"
+          class="gear-card {{gear.selected ? 'gear-card--on' : ''}}"
+          data-id="{{gear.id}}"
+          bindtap="toggleGear"
+        >
+          <view class="gear-card__accent" style="background: {{gear.accent}}"></view>
+          <view class="gear-card__body">
+            <text class="gear-card__brand">{{gear.brand}}</text>
+            <text class="gear-card__name">{{gear.name}}</text>
+          </view>
+          <view class="gear-card__check">{{gear.selected ? '✓' : '+'}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{!groups.length}}" class="library__empty">
+      装备库还是空的。添加今天上脚的第一件装备。
+    </view>
+  </view>
+
+  <view class="gear-actions">
+    <button class="btn btn--primary" bindtap="goNext">下一步：预览分享图</button>
+    <text class="gear-actions__hint">未选装备也可以生成，海报里会留空。</text>
+  </view>
+</view>

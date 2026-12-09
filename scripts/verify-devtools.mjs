@@ -1,0 +1,193 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import automator from 'miniprogram-automator';
+
+const projectPath = path.resolve(process.cwd());
+const cliPath =
+  process.env.WECHAT_DEVTOOLS_CLI || '/Applications/wechatwebdevtools.app/Contents/MacOS/cli';
+const outDir = path.join(projectPath, 'docs/prototype/screenshots');
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function todayKey() {
+  const date = new Date();
+  const pad = (value) => String(value).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+function demoEntry(date) {
+  return {
+    run: {
+      date,
+      distanceKm: 10.24,
+      durationSec: 3096,
+      startedAt: '06:32',
+      routeName: '滨江绿道 · 北岸折返',
+      feeling: 4,
+      note: '风很轻，最后两公里提了点速。',
+      isDemo: true,
+    },
+    gearIds: ['gear-vaporfly', 'gear-van-cortlandt', 'gear-forerunner'],
+    template: 'day',
+    showNickname: true,
+  };
+}
+
+function longEntry(date) {
+  return {
+    run: {
+      date,
+      distanceKm: 42.2,
+      durationSec: 12720,
+      startedAt: '05:58',
+      routeName: '滨江绿道北岸折返 · 第三个补给点右转',
+      feeling: 5,
+      note: '今天前半程压着心率跑，后半程沿着江边一点点提速，风从侧面吹过来，最后两公里跑出了今天最舒服的节奏。',
+      isDemo: false,
+    },
+    gearIds: [
+      'gear-vaporfly',
+      'gear-van-cortlandt',
+      'gear-forerunner',
+      'gear-aeroswift',
+      'gear-gocap',
+    ],
+    template: 'day',
+    showNickname: true,
+  };
+}
+
+async function main() {
+  fs.rmSync(outDir, { recursive: true, force: true });
+  fs.mkdirSync(outDir, { recursive: true });
+
+  const miniProgram = await automator.launch({
+    cliPath,
+    projectPath,
+    trustProject: true,
+  });
+
+  const systemInfo = await miniProgram.systemInfo();
+  console.log(
+    `SDK ${systemInfo.SDKVersion} · ${systemInfo.platform} ${systemInfo.model} · WeChat ${systemInfo.version}`,
+  );
+
+  miniProgram.on('console', (message) => {
+    const text = (message.args || []).join(' ');
+    console.log(`[console:${message.type}] ${text}`);
+  });
+  miniProgram.on('exception', (error) => {
+    console.error('[exception]', error);
+  });
+
+  const shot = async (name) => {
+    const file = path.join(outDir, name);
+    await miniProgram.screenshot({ path: file });
+    console.log(`screenshot -> ${path.relative(projectPath, file)}`);
+  };
+
+  const scrollTo = async (scrollTop) => {
+    await miniProgram.callWxMethod('pageScrollTo', { scrollTop, duration: 0 });
+    await sleep(400);
+  };
+
+  const date = todayKey();
+
+  await miniProgram.reLaunch('/pages/index/index');
+  await sleep(1200);
+  await shot('01-home-demo.png');
+
+  await miniProgram.navigateTo('/pages/run-edit/run-edit');
+  await sleep(900);
+  await shot('02-run-edit-top.png');
+  await scrollTo(620);
+  await shot('02b-run-edit-details.png');
+
+  let page = await miniProgram.currentPage();
+  const distanceInput = await page.$('.distance-input');
+  const durationInputs = await page.$$('.duration-input');
+  if (distanceInput && durationInputs.length >= 2) {
+    await distanceInput.input('');
+    await durationInputs[0].input('');
+    await durationInputs[1].input('');
+    await scrollTo(0);
+    const saveEdit = await page.$('.edit__actions .btn--primary');
+    if (saveEdit) {
+      await saveEdit.tap();
+      await sleep(500);
+      await shot('02c-run-edit-validation.png');
+    }
+  }
+
+  await miniProgram.navigateTo('/pages/gear/gear');
+  await sleep(900);
+  await shot('03-gear-top.png');
+  await scrollTo(660);
+  await shot('03b-gear-library.png');
+
+  await miniProgram.navigateTo('/pages/poster/poster');
+  await sleep(1000);
+  await miniProgram.callWxMethod('pageScrollTo', {
+    selector: '.poster',
+    offsetTop: 0,
+    duration: 0,
+  });
+  await sleep(500);
+  await shot('04-poster-day.png');
+
+  await scrollTo(0);
+  page = await miniProgram.currentPage();
+  const templates = await page.$$('.template');
+  if (templates.length > 1) {
+    await templates[1].tap();
+    await sleep(500);
+    await miniProgram.callWxMethod('pageScrollTo', {
+      selector: '.poster',
+      offsetTop: 0,
+      duration: 0,
+    });
+    await sleep(500);
+    await shot('05-poster-night.png');
+  }
+
+  await scrollTo(4000);
+  page = await miniProgram.currentPage();
+  const saveButton = await page.$('.poster-actions__main');
+  if (saveButton) {
+    await saveButton.tap();
+    await sleep(2200);
+    await shot('06-poster-export-error.png');
+  }
+
+  await miniProgram.callWxMethod('removeStorageSync', `rotd:v1:day:${date}`);
+  await miniProgram.reLaunch('/pages/index/index');
+  await sleep(900);
+  await shot('07-home-empty.png');
+
+  await miniProgram.reLaunch('/pages/poster/poster');
+  await sleep(900);
+  await shot('08-poster-empty.png');
+
+  await miniProgram.callWxMethod('setStorageSync', `rotd:v1:day:${date}`, longEntry(date));
+  await miniProgram.reLaunch('/pages/poster/poster');
+  await sleep(1000);
+  await miniProgram.callWxMethod('pageScrollTo', {
+    selector: '.poster',
+    offsetTop: 0,
+    duration: 0,
+  });
+  await sleep(500);
+  await shot('09-poster-long-text.png');
+
+  await miniProgram.callWxMethod('setStorageSync', `rotd:v1:day:${date}`, demoEntry(date));
+  await miniProgram.reLaunch('/pages/index/index');
+  await sleep(600);
+
+  await miniProgram.close();
+  console.log('done');
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});
